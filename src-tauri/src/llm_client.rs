@@ -606,6 +606,18 @@ pub async fn send_chat_completion_with_schema(
         return Err("Response was truncated at the provider's output token limit".to_string());
     }
 
+    if choice
+        .message
+        .content
+        .as_deref()
+        .map_or(true, |content| content.trim().is_empty())
+    {
+        log::warn!(
+            "LLM returned an empty reply (finish_reason={:?})",
+            choice.finish_reason
+        );
+    }
+
     Ok(choice.message.content)
 }
 

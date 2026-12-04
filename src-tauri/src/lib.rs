@@ -10,6 +10,7 @@ pub mod cli;
 mod clipboard;
 mod cloud_stt;
 mod commands;
+mod context_adjust;
 pub mod engine_supervisor;
 mod foreground;
 mod helpers;

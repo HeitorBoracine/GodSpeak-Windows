@@ -373,7 +373,7 @@ async fn post_process_transcription(
     let disable_reasoning = matches!(provider.id.as_str(), "custom" | "openrouter");
     let system_mode = uses_system_mode(&prompt);
     let context = if system_mode {
-        crate::text_context::take_context()
+        crate::text_context::llm_context()
     } else {
         None
     };
@@ -619,6 +619,27 @@ pub(crate) struct ProcessedTranscription {
     pub post_process_prompt: Option<String>,
     /// `final_text` is the bare transcript because post-processing failed.
     pub post_process_failed: bool,
+    /// A IA viu o texto ao redor do cursor: a primeira letra é decisão dela.
+    pub ai_used_context: bool,
+}
+
+/// GodSpeak: ajusta o texto ao que já está no campo (maiúscula ou minúscula na
+/// primeira letra, ponto final sobrando e espaços), como no app do Android. Sem
+/// saber onde está o cursor, devolve o texto como veio.
+fn adjust_to_field(app: &AppHandle, text: String, ai_used_context: bool) -> String {
+    let Some((before, after)) = crate::text_context::take_adjust_context() else {
+        return text;
+    };
+    let settings = get_settings(app);
+    let protected =
+        crate::context_adjust::protected_terms(&settings.custom_words, &settings.text_replacements);
+    let adjusted =
+        crate::context_adjust::prepare(&text, &before, &after, ai_used_context, &protected);
+    if adjusted.is_empty() {
+        text
+    } else {
+        adjusted
+    }
 }
 
 pub(crate) async fn process_transcription_output(
@@ -631,25 +652,38 @@ pub(crate) async fn process_transcription_output(
     let mut post_processed_text: Option<String> = None;
     let mut post_process_prompt: Option<String> = None;
     let mut post_process_failed = false;
+    let mut ai_used_context = false;
 
     if post_process {
         // A reply that's blank once cleaned is no better than none.
         crate::skip::begin_polishing();
-        let outcome = match tokio::time::timeout(
-            POST_PROCESS_TIMEOUT,
-            skippable_post_process(&settings, &final_text),
-        )
-        .await
-        {
-            Ok(PostProcessOutcome::Done(text)) => non_blank_post_processed_text(text)
-                .map_or(PostProcessOutcome::Failed, PostProcessOutcome::Done),
-            Ok(outcome) => outcome,
-            Err(_) => {
-                warn!(
-                    "Post-processing timed out after {:?}; pasting the original transcription",
-                    POST_PROCESS_TIMEOUT
-                );
-                PostProcessOutcome::Failed
+        // Some models answer a very short, odd text ("um, dois, três, testando")
+        // with nothing at all. Ask once more before giving up and pasting the
+        // bare transcription.
+        let mut retried_blank = false;
+        let outcome = loop {
+            match tokio::time::timeout(
+                POST_PROCESS_TIMEOUT,
+                skippable_post_process(&settings, &final_text),
+            )
+            .await
+            {
+                Ok(PostProcessOutcome::Done(text)) => match non_blank_post_processed_text(text) {
+                    Some(text) => break PostProcessOutcome::Done(text),
+                    None if !retried_blank => {
+                        retried_blank = true;
+                        warn!("Post-processing came back empty; trying once more");
+                    }
+                    None => break PostProcessOutcome::Failed,
+                },
+                Ok(outcome) => break outcome,
+                Err(_) => {
+                    warn!(
+                        "Post-processing timed out after {:?}; pasting the original transcription",
+                        POST_PROCESS_TIMEOUT
+                    );
+                    break PostProcessOutcome::Failed;
+                }
             }
         };
         crate::skip::end_polishing();
@@ -667,6 +701,8 @@ pub(crate) async fn process_transcription_output(
                         .find(|prompt| &prompt.id == prompt_id)
                     {
                         post_process_prompt = Some(prompt.prompt.clone());
+                        ai_used_context = uses_system_mode(&prompt.prompt)
+                            && crate::text_context::llm_context().is_some();
                     }
                 }
             }
@@ -678,6 +714,7 @@ pub(crate) async fn process_transcription_output(
         post_processed_text,
         post_process_prompt,
         post_process_failed,
+        ai_used_context,
     }
 }
 
@@ -699,10 +736,9 @@ impl ShortcutAction for TranscribeAction {
             get_settings(app).transcription_engine == crate::settings::TranscriptionEngine::Cloud;
         // GodSpeak: guarda o programa onde o texto vai entrar (para a regra de limpeza por programa).
         crate::foreground::remember_dictation_app();
-        // GodSpeak: lê o trecho do campo antes/depois do cursor (contexto da limpeza com IA).
-        if get_settings(app).post_process_enabled {
-            crate::text_context::capture_context_in_background();
-        }
+        // GodSpeak: lê o trecho do campo antes/depois do cursor: contexto da limpeza com
+        // IA e, sempre, o ajuste final de maiúscula, ponto e espaços do texto ditado.
+        crate::text_context::capture_context_in_background();
         let load_started = !cloud && !selected_model.is_empty() && tm.initiate_model_load(true);
         let rm_clone = Arc::clone(&rm);
         std::thread::spawn(move || {
@@ -1066,6 +1102,13 @@ impl ShortcutAction for TranscribeAction {
                                 utils::hide_recording_overlay(&ah);
                                 set_tray_state(&ah, TrayIconState::Idle);
                                 return;
+                            };
+
+                            // Só depois do histórico: ele guarda o texto como foi produzido.
+                            let final_text = if final_text.is_empty() {
+                                final_text
+                            } else {
+                                adjust_to_field(&ah, final_text, processed.ai_used_context)
                             };
 
                             if final_text.is_empty() {

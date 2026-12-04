@@ -8,6 +8,7 @@
 //! de Notas, Word, a maioria dos apps nativos). Em outros, devolve nada e o ditado
 //! segue normalmente, sem contexto.
 
+use log::info;
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -22,6 +23,9 @@ pub struct FieldText {
     pub whole: String,
     /// Campo de senha: nunca lemos nem aprendemos nada dele.
     pub password: bool,
+    /// O programa disse onde o cursor está (ou o campo está vazio): só então dá
+    /// para ajustar o ditado ao que vem antes e depois.
+    pub cursor_known: bool,
 }
 
 /// Quanto esperar a resposta do programa. Alguns demoram ou travam.
@@ -40,9 +44,10 @@ pub fn capture_context_in_background() {
     });
 }
 
-/// O contexto guardado (e o esquece), com o limite de caracteres de cada lado.
-pub fn take_context() -> Option<(String, String)> {
-    let field = CONTEXT.lock().unwrap().take()?;
+/// O contexto guardado para a limpeza com IA (continua guardado, para o ajuste
+/// final do texto), com o limite de caracteres de cada lado.
+pub fn llm_context() -> Option<(String, String)> {
+    let field = CONTEXT.lock().unwrap().clone()?;
     if field.password {
         return None;
     }
@@ -54,6 +59,47 @@ pub fn take_context() -> Option<(String, String)> {
         return None;
     }
     Some((before.unwrap_or_default(), after.unwrap_or_default()))
+}
+
+/// O que vem antes e depois do cursor, para ajustar maiúscula, ponto e espaços do
+/// texto ditado. `None` quando não dá para saber (programa que não diz onde está o
+/// cursor, campo de senha): aí o texto é colado como veio. Esquece o contexto.
+pub fn take_adjust_context() -> Option<(String, String)> {
+    let field = CONTEXT.lock().unwrap().take()?;
+    if field.password {
+        return None;
+    }
+    let mut before = field.before.trim_end_matches('\u{0}').to_string();
+    let after = field.after.clone();
+    let mut cursor_known = field.cursor_known;
+    // O programa devolveu o texto do campo mas nada antes nem depois do cursor
+    // (a leitura da posição falhou): assume o cursor no fim, onde se costuma
+    // digitar numa caixa de mensagem.
+    if !cursor_known && before.is_empty() && after.is_empty() && !field.whole.trim().is_empty() {
+        before = field.whole.trim_end_matches('\u{0}').to_string();
+        cursor_known = true;
+        info!("Field context: cursor position unknown, assuming the end of the text");
+    }
+    // Só números dos caracteres, nunca o texto: ajuda a ver por que um espaço faltou.
+    let codes = |chars: Vec<char>| -> Vec<String> {
+        chars
+            .iter()
+            .map(|c| format!("U+{:04X}", *c as u32))
+            .collect()
+    };
+    info!(
+        "Field context for adjusting: cursor_known={}, before={} chars (last {:?}), after={} chars (first {:?}), whole={} chars",
+        cursor_known,
+        before.chars().count(),
+        codes(before.chars().rev().take(3).collect::<Vec<_>>().into_iter().rev().collect()),
+        after.chars().count(),
+        codes(after.chars().take(3).collect()),
+        field.whole.chars().count()
+    );
+    if !(cursor_known || field.whole.trim().is_empty()) {
+        return None;
+    }
+    Some((tail_chars(&before, 200), head_chars(&after, 100)))
 }
 
 fn tail_chars(s: &str, n: usize) -> String {
@@ -115,9 +161,11 @@ fn read_focused_blocking(max_side: usize) -> Option<FieldText> {
             let whole = doc.GetText(20_000).ok()?.to_string();
             let mut before = String::new();
             let mut after = String::new();
+            let mut cursor_known = false;
             if let Ok(selections) = pattern.GetSelection() {
                 if selections.Length().unwrap_or(0) > 0 {
                     if let Ok(selection) = selections.GetElement(0) {
+                        cursor_known = true;
                         if let Ok(range) = doc.Clone() {
                             let _ = range.MoveEndpointByRange(
                                 TextPatternRangeEndpoint_End,
@@ -143,12 +191,16 @@ fn read_focused_blocking(max_side: usize) -> Option<FieldText> {
                     }
                 }
             }
-            return Some(FieldText {
-                before,
-                after,
-                whole,
-                password: false,
-            });
+            return Some(without_placeholder(
+                &element,
+                FieldText {
+                    before,
+                    after,
+                    whole,
+                    password: false,
+                    cursor_known,
+                },
+            ));
         }
 
         if let Ok(pattern) =
@@ -156,13 +208,153 @@ fn read_focused_blocking(max_side: usize) -> Option<FieldText> {
         {
             let whole = pattern.CurrentValue().ok()?.to_string();
             // Sem o cursor: serve para aprender correções, mas não como contexto.
-            return Some(FieldText {
-                whole,
-                ..Default::default()
-            });
+            return Some(without_placeholder(
+                &element,
+                FieldText {
+                    whole,
+                    ..Default::default()
+                },
+            ));
         }
     }
     None
+}
+
+/// Minúsculas, sem espaços sobrando nem reticências no fim: para comparar o
+/// texto do campo com o rótulo dele.
+fn normalize_for_compare(text: &str) -> String {
+    let collapsed = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    collapsed
+        .trim_end_matches(|c: char| c == '…' || c == '.')
+        .trim()
+        .to_lowercase()
+}
+
+/// O texto lido é só o "placeholder" do campo ("Digite uma mensagem")? Alguns
+/// programas (Teams, navegadores) mostram esse texto à acessibilidade como se
+/// fosse conteúdo digitado.
+fn is_placeholder_text(text: &str, labels: &[String]) -> bool {
+    let text = normalize_for_compare(text);
+    if text.is_empty() {
+        return false;
+    }
+    labels.iter().any(|label| {
+        let label = normalize_for_compare(label);
+        if label.is_empty() {
+            return false;
+        }
+        // Igual ao rótulo, ou um pedaço grande dele (o rótulo às vezes traz um
+        // complemento, como a tecla de atalho).
+        text == label || (text.chars().count() >= 8 && label.contains(&text))
+    })
+}
+
+/// Rótulos do campo que costumam ser o placeholder: nome, ajuda e a propriedade
+/// ARIA `placeholder` (navegadores e apps web).
+#[cfg(windows)]
+fn field_labels(element: &windows::Win32::UI::Accessibility::IUIAutomationElement) -> Vec<String> {
+    let mut labels = Vec::new();
+    unsafe {
+        if let Ok(name) = element.CurrentName() {
+            labels.push(name.to_string());
+        }
+        if let Ok(help) = element.CurrentHelpText() {
+            labels.push(help.to_string());
+        }
+        if let Ok(aria) = element.CurrentAriaProperties() {
+            for part in aria.to_string().split(';') {
+                if let Some(value) = part.trim().strip_prefix("placeholder=") {
+                    labels.push(value.to_string());
+                }
+            }
+        }
+    }
+    labels
+}
+
+/// O valor do campo pelo padrão Value, se o programa oferece.
+#[cfg(windows)]
+fn field_value(
+    element: &windows::Win32::UI::Accessibility::IUIAutomationElement,
+) -> Option<String> {
+    use windows::Win32::UI::Accessibility::{IUIAutomationValuePattern, UIA_ValuePatternId};
+    unsafe {
+        let pattern = element
+            .GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId)
+            .ok()?;
+        Some(pattern.CurrentValue().ok()?.to_string())
+    }
+}
+
+/// Tipo, estrutura e classe do campo (nunca o conteúdo), para diagnóstico.
+#[cfg(windows)]
+fn describe_element(element: &windows::Win32::UI::Accessibility::IUIAutomationElement) -> String {
+    unsafe {
+        let kind = element.CurrentControlType().map(|k| k.0).unwrap_or(0);
+        let framework = element
+            .CurrentFrameworkId()
+            .map(|f| f.to_string())
+            .unwrap_or_default();
+        let class = element
+            .CurrentClassName()
+            .map(|c| c.to_string())
+            .unwrap_or_default();
+        format!("control_type={kind}, framework={framework:?}, class={class:?}")
+    }
+}
+
+/// Tira do texto lido o que é só placeholder: sem isso a IA acha que já há texto
+/// antes do cursor e começa o ditado em minúscula.
+#[cfg(windows)]
+fn without_placeholder(
+    element: &windows::Win32::UI::Accessibility::IUIAutomationElement,
+    field: FieldText,
+) -> FieldText {
+    let labels = field_labels(element);
+    let whole_is_placeholder = is_placeholder_text(&field.whole, &labels);
+    let before_is_placeholder = is_placeholder_text(&field.before, &labels);
+    let value = field_value(element);
+    // Só tamanhos e tipos, nunca o texto: mostra o que o programa expõe do campo.
+    info!(
+        "Field read: {}; before={} chars, after={} chars, whole={} chars, placeholder={}, value_pattern={}",
+        describe_element(element),
+        field.before.chars().count(),
+        field.after.chars().count(),
+        field.whole.chars().count(),
+        whole_is_placeholder || before_is_placeholder,
+        value
+            .as_ref()
+            .map_or("none".to_string(), |v| format!("{} chars", v.chars().count()))
+    );
+    // O texto do campo só mostra o placeholder, mas o campo tem um valor de verdade:
+    // vale o valor (com o cursor no fim, onde se costuma digitar).
+    if whole_is_placeholder || before_is_placeholder {
+        if let Some(value) =
+            value.filter(|v| !v.trim().is_empty() && !is_placeholder_text(v, &labels))
+        {
+            return FieldText {
+                before: value.clone(),
+                after: String::new(),
+                whole: value,
+                password: false,
+                cursor_known: true,
+            };
+        }
+    }
+    if whole_is_placeholder {
+        // Campo vazio de verdade: o cursor está no começo.
+        return FieldText {
+            cursor_known: true,
+            ..FieldText::default()
+        };
+    }
+    if before_is_placeholder {
+        return FieldText {
+            before: String::new(),
+            ..field
+        };
+    }
+    field
 }
 
 /// Há certeza de que NÃO existe campo de texto em foco (área de trabalho, botão,
@@ -262,5 +454,48 @@ fn not_a_text_field_blocking() -> bool {
             return false;
         };
         NON_TEXT_TYPES.contains(&kind.0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn labels(items: &[&str]) -> Vec<String> {
+        items.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn placeholder_equal_to_label_is_detected() {
+        assert!(is_placeholder_text(
+            "Digite uma mensagem",
+            &labels(&["Digite uma mensagem"])
+        ));
+        assert!(is_placeholder_text(
+            "  digite uma mensagem… ",
+            &labels(&["Digite uma mensagem"])
+        ));
+    }
+
+    #[test]
+    fn label_with_extra_words_still_matches() {
+        assert!(is_placeholder_text(
+            "Digite uma mensagem",
+            &labels(&["Digite uma mensagem, Ctrl+Shift+X para expandir"])
+        ));
+    }
+
+    #[test]
+    fn real_text_is_not_a_placeholder() {
+        assert!(!is_placeholder_text(
+            "Oi, tudo bem?",
+            &labels(&["Digite uma mensagem"])
+        ));
+        assert!(!is_placeholder_text("", &labels(&["Digite uma mensagem"])));
+        assert!(!is_placeholder_text(
+            "Digite",
+            &labels(&["Digite uma mensagem"])
+        ));
+        assert!(!is_placeholder_text("abc", &labels(&[])));
     }
 }
