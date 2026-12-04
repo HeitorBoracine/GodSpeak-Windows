@@ -664,7 +664,7 @@ fn default_model() -> String {
     "".to_string()
 }
 
-const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 3;
+const CURRENT_SETTINGS_SCHEMA_VERSION: u32 = 4;
 
 fn default_settings_schema_version() -> u32 {
     CURRENT_SETTINGS_SCHEMA_VERSION
@@ -699,8 +699,9 @@ fn default_autostart_enabled() -> bool {
 }
 
 fn default_update_checks_enabled() -> bool {
-    // GodSpeak: as atualizações do Handy não valem para este app
-    false
+    // GodSpeak: atualiza pelas releases do próprio repositório no GitHub
+    // (endpoint em tauri.conf.json).
+    true
 }
 
 fn default_show_whats_new_on_update() -> bool {
@@ -1035,6 +1036,17 @@ impl AppSettings {
 
 fn ensure_post_process_defaults(settings: &mut AppSettings) -> bool {
     let mut changed = migrate_default_cleanup_prompt(settings);
+    // Sem prompt escolhido a limpeza não roda: quem ainda não escolheu nenhum
+    // fica com o padrão do GodSpeak (se ele existir).
+    if settings.post_process_selected_prompt_id.is_none()
+        && settings
+            .post_process_prompts
+            .iter()
+            .any(|p| p.id == DEFAULT_CLEANUP_PROMPT_ID)
+    {
+        settings.post_process_selected_prompt_id = Some(DEFAULT_CLEANUP_PROMPT_ID.to_string());
+        changed = true;
+    }
     for provider in default_post_process_providers() {
         // Use match to do a single lookup - either sync existing or add new
         match settings
@@ -1199,7 +1211,7 @@ pub fn get_default_settings() -> AppSettings {
         post_process_api_keys: default_post_process_api_keys(),
         post_process_models: default_post_process_models(),
         post_process_prompts: default_post_process_prompts(),
-        post_process_selected_prompt_id: None,
+        post_process_selected_prompt_id: Some(DEFAULT_CLEANUP_PROMPT_ID.to_string()),
         mute_while_recording: false,
         append_trailing_space: false,
         app_language: default_app_language(),
@@ -1500,6 +1512,15 @@ fn apply_settings_migrations(
         {
             settings.paste_delay_after_ms = default_paste_delay_after_ms();
         }
+        settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
+        updated = true;
+    }
+
+    if stored_schema_version < 4 {
+        // GodSpeak: a verificação de atualizações vinha desligada (herdada do
+        // Handy, cujas releases não servem aqui). Agora o app tem as suas, então
+        // liga uma vez; quem desligar depois fica desligado.
+        settings.update_checks_enabled = true;
         settings.settings_schema_version = CURRENT_SETTINGS_SCHEMA_VERSION;
         updated = true;
     }

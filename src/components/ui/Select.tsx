@@ -92,6 +92,8 @@ const selectStyles: StylesConfig<SelectOption, false> = {
   menu: (provided) => ({
     ...provided,
     zIndex: 30,
+    // "auto" placement is on the menu's own side, so keep a gap on both.
+    marginBlock: 4,
     backgroundColor: "var(--color-background)",
     color: "var(--color-text)",
     border: "1px solid var(--color-line)",
@@ -155,6 +157,9 @@ export const Select: React.FC<SelectProps> = React.memo(
       onBlur,
       isClearable,
       styles: selectStyles,
+      // Opens upward when there isn't room below, so the list isn't cut off.
+      menuPlacement: "auto",
+      menuShouldScrollIntoView: false,
     };
 
     if (isCreatable) {

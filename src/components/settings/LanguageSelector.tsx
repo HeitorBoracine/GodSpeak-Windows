@@ -7,6 +7,7 @@ import { InfoTooltip } from "../ui/InfoTooltip";
 import { Tooltip } from "../ui/Tooltip";
 import { LanguageDetectorDownload } from "./LanguageDetectorDownload";
 import { useSettings } from "../../hooks/useSettings";
+import { useMenuFlip } from "../../hooks/useMenuFlip";
 import { isComposingKeyEvent } from "../../lib/utils/keyboard";
 import { useLanguageDetector } from "../../hooks/useLanguageDetector";
 import { languageIdentity } from "@handy-computer/models";
@@ -43,6 +44,8 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const flip = useMenuFlip(isOpen, menuRef);
 
   // The persisted *intent* (auto | code). What's shown is what transcription
   // will actually use, which the backend resolves from the same policy.
@@ -237,7 +240,11 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
           </button>
 
           {isOpen && !isUpdating("selected_language") && (
-            <div className="absolute top-full left-0 right-0 mt-1 bg-background border border-line-strong rounded shadow-lg z-50 max-h-60 overflow-hidden">
+            <div
+              ref={menuRef}
+              style={flip.maxHeight ? { maxHeight: flip.maxHeight } : undefined}
+              className={`absolute left-0 right-0 ${flip.up ? "bottom-full mb-1" : "top-full mt-1"} bg-background border border-line-strong rounded shadow-lg z-50 max-h-60 overflow-hidden`}
+            >
               {/* Search input */}
               <div className="p-2 border-b border-line-strong">
                 <input

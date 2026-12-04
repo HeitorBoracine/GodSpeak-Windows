@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useMenuFlip } from "../../hooks/useMenuFlip";
 
 export interface DropdownOption {
   value: string;
@@ -39,6 +40,10 @@ export const Dropdown: React.FC<DropdownProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const flip = useMenuFlip(isOpen, menuRef);
+  // Opens below unless that would be cut off (or `placement` says above).
+  const opensAbove = placement === "above" || flip.up;
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -99,7 +104,9 @@ export const Dropdown: React.FC<DropdownProps> = ({
         disabled={disabled}
         aria-expanded={isOpen}
       >
-        <span className="truncate">{selectedOption?.label || placeholder || t("common.selectOption")}</span>
+        <span className="truncate">
+          {selectedOption?.label || placeholder || t("common.selectOption")}
+        </span>
         <svg
           className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "transform rotate-180" : ""}`}
           fill="none"
@@ -116,7 +123,9 @@ export const Dropdown: React.FC<DropdownProps> = ({
       </button>
       {isOpen && !disabled && (
         <div
-          className={`absolute ${placement === "above" ? "bottom-full mb-1" : "top-full mt-1"} bg-background border border-line rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto p-1 ${
+          ref={menuRef}
+          style={flip.maxHeight ? { maxHeight: flip.maxHeight } : undefined}
+          className={`absolute ${opensAbove ? "bottom-full mb-1" : "top-full mt-1"} bg-background border border-line rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto p-1 ${
             menuClassName ?? "left-0 right-0"
           }`}
         >

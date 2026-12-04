@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 type ModelStatus =
   | "ready"
@@ -12,6 +13,8 @@ type ModelStatus =
 interface ModelStatusButtonProps {
   status: ModelStatus;
   displayText: string;
+  /** What the hover tooltip says after "Model status:". Defaults to `displayText`. */
+  tooltip?: string;
   isDropdownOpen: boolean;
   /** Ready, and transcribing in the background. */
   busy?: boolean;
@@ -22,11 +25,13 @@ interface ModelStatusButtonProps {
 const ModelStatusButton: React.FC<ModelStatusButtonProps> = ({
   status,
   displayText,
+  tooltip,
   isDropdownOpen,
   busy = false,
   onClick,
   className = "",
 }) => {
+  const { t } = useTranslation();
   const getStatusColor = (status: ModelStatus): string => {
     switch (status) {
       case "ready":
@@ -54,7 +59,10 @@ const ModelStatusButton: React.FC<ModelStatusButtonProps> = ({
     <button
       onClick={onClick}
       className={`flex items-center gap-2 hover:text-text transition-colors ${className}`}
-      title={`Model status: ${displayText}`}
+      data-gs-nowrap=""
+      title={t("modelSelector.statusTooltip", {
+        status: tooltip ?? displayText,
+      })}
     >
       <div className={`w-2 h-2 rounded-full ${getStatusColor(status)}`} />
       <span className="max-w-28 truncate">{displayText}</span>

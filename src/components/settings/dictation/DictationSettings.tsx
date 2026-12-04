@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Cpu } from "lucide-react";
 import { useModelStore } from "@/stores/modelStore";
 import { getTranslatedModelName } from "@/lib/utils/modelTranslation";
 import { SettingsGroup } from "../../ui/SettingsGroup";
@@ -74,41 +74,50 @@ export const DictationSettings: React.FC = () => {
       </SettingsGroup>
 
       {engine === "local" && (
-        // Seção própria e bem visível, mas fechada: abre aqui mesmo, no lugar.
+        // O modelo é a escolha que mais pesa no ditado: cartão em destaque, fechado,
+        // que abre aqui mesmo, no lugar.
         <div className="space-y-2">
           <div className="px-4">
-            <h2 className="text-xs font-medium text-ink-3 uppercase tracking-wide">
+            <h2 className="text-xs font-semibold text-logo-primary uppercase tracking-wide">
               {t("settings.dictation.model.title")}
             </h2>
           </div>
-          <div className="overflow-hidden rounded-lg border border-line bg-background">
+          <div className="overflow-hidden rounded-xl border-2 border-logo-primary/50 bg-logo-primary/5 shadow-md">
             <button
               type="button"
               onClick={() => setShowModels((open) => !open)}
               aria-expanded={showModels}
-              className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-wash focus:outline-none focus-visible:ring-1 focus-visible:ring-logo-primary"
+              className="flex w-full cursor-pointer items-center gap-4 px-4 py-4 text-start transition-colors hover:bg-logo-primary/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-logo-primary"
             >
+              <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-logo-primary/15 text-logo-primary">
+                <Cpu className="size-6" aria-hidden="true" />
+              </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">
+                <p className="truncate text-base font-semibold">
                   {currentModelInfo
                     ? getTranslatedModelName(currentModelInfo, t)
                     : t("settings.dictation.model.none")}
                 </p>
-                <p className="text-xs text-ink-3">
+                <p className="text-xs text-ink-2">
                   {showModels
                     ? t("settings.dictation.model.hide")
                     : t("settings.dictation.model.choose")}
                 </p>
               </div>
-              <ChevronDown
-                className={`size-5 shrink-0 text-ink-3 transition-transform ${showModels ? "rotate-180" : ""}`}
-                aria-hidden="true"
-              />
+              <span className="flex shrink-0 items-center gap-1.5 rounded-lg bg-logo-primary px-3 py-1.5 text-sm font-semibold text-white">
+                {showModels
+                  ? t("settings.dictation.model.close")
+                  : t("settings.dictation.model.open")}
+                <ChevronDown
+                  className={`size-4 transition-transform ${showModels ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </span>
             </button>
             {showModels && (
-              <div className="border-t border-line">
+              <div className="border-t border-logo-primary/30 bg-background">
                 {/* A tabela de modelos preenche a altura que recebe e rola por dentro. */}
-                <div className="flex h-[560px] flex-col">
+                <div className="flex h-[560px] flex-col pt-4">
                   <ModelsSettings onChangeLanguages={goToLanguages} />
                 </div>
               </div>

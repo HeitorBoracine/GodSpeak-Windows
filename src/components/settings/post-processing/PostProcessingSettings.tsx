@@ -21,6 +21,9 @@ import { ModelSelect } from "../PostProcessingSettingsApi/ModelSelect";
 import { usePostProcessProviderState } from "../PostProcessingSettingsApi/usePostProcessProviderState";
 import { useSettings } from "../../../hooks/useSettings";
 
+/** Mesmo id de `DEFAULT_CLEANUP_PROMPT_ID` em settings.rs. */
+const DEFAULT_CLEANUP_PROMPT_ID = "default_improve_transcriptions";
+
 const PostProcessingSettingsApiComponent: React.FC<{
   sameAccount?: boolean;
 }> = ({ sameAccount = false }) => {
@@ -329,7 +332,11 @@ const PostProcessingSettingsPromptsComponent: React.FC = () => {
             selectedValue={selectedPromptId || null}
             options={prompts.map((p) => ({
               value: p.id,
-              label: p.name,
+              // O que vem preenchido de fábrica leva "(padrão)" ao lado do nome.
+              label:
+                p.id === DEFAULT_CLEANUP_PROMPT_ID
+                  ? `${p.name} (${t("settings.postProcessing.prompts.defaultSuffix")})`
+                  : p.name,
             }))}
             onSelect={(value) => handlePromptSelect(value)}
             placeholder={

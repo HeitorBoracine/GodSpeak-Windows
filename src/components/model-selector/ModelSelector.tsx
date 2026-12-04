@@ -218,6 +218,26 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({ onError }) => {
     }
   };
 
+  // O tooltip: nome do modelo e, entre parênteses, o estado real dele agora.
+  const getTooltipText = (): string => {
+    const status = getDisplayStatus();
+    const info = models.find((m) => m.id === displayModelId);
+    if (!info) return getModelDisplayText();
+    const name = getTranslatedModelName(info, t);
+    const state =
+      status === "ready"
+        ? t("modelSelector.stateLoaded")
+        : status === "unloaded"
+          ? t("modelSelector.stateActive")
+          : status === "loading"
+            ? t("modelSelector.stateLoading")
+            : null;
+    // Baixando, verificando ou com erro: o próprio texto já diz o que houve.
+    return state
+      ? t("modelSelector.tooltipWithState", { name, state })
+      : getModelDisplayText();
+  };
+
   // Derive display status from model status + store state
   const getDisplayStatus = (): ModelStatus => {
     if (Object.keys(verifyingModels).length > 0) return "verifying";
@@ -232,6 +252,7 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({ onError }) => {
         <ModelStatusButton
           status={getDisplayStatus()}
           displayText={getModelDisplayText()}
+          tooltip={getTooltipText()}
           isDropdownOpen={showModelDropdown}
           busy={modelsLocked}
           onClick={() => setShowModelDropdown(!showModelDropdown)}

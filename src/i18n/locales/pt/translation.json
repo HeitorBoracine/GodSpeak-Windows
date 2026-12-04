@@ -70,7 +70,7 @@
       },
       "accessibility": {
         "name": "Acessibilidade",
-        "why": "Para o seu atalho funcionar em todos os apps e o GodSpeak digitar o texto onde está o cursor."
+        "why": "Para o seu atalho funcionar em todos os programas e o GodSpeak digitar o texto onde está o cursor."
       },
       "errors": {
         "checkFailed": "Erro ao verificar permissões. Por favor, tente novamente.",
@@ -78,8 +78,8 @@
       },
       "titleMac": "Duas permissões e pronto",
       "titleWindows": "Uma permissão e pronto",
-      "subtitleMac": "O macOS pergunta antes de qualquer app poder ouvir ou digitar.",
-      "subtitleWindows": "O Windows pergunta antes de qualquer app poder ouvir.",
+      "subtitleMac": "O macOS pergunta antes de qualquer programa poder ouvir ou digitar.",
+      "subtitleWindows": "O Windows pergunta antes de qualquer programa poder ouvir.",
       "allow": "Permitir",
       "openSettings": "Abrir ajustes",
       "allowed": "Permitido",
@@ -97,11 +97,11 @@
       "progress": "Etapa {{step}} de {{count}}"
     },
     "welcome": {
-      "title": "Fale em vez de digitar, em qualquer app",
+      "title": "Fale em vez de digitar, em qualquer programa",
       "subtitle": "Escolha os idiomas em que você vai ditar",
       "languagesLabel": "Idiomas",
       "noMatch": "Nenhum idioma corresponde a “{{query}}”. Os modelos do GodSpeak cobrem cerca de 100 idiomas; há mais nos ajustes.",
-      "appLanguage": "Idioma do app",
+      "appLanguage": "Idioma do programa",
       "menusIn": "Menus em <b>{{language}}</b>",
       "chinese": {
         "question": "Você fala {{languages}}. Quais caracteres o GodSpeak deve escrever?",
@@ -155,7 +155,7 @@
       "hint": "Baixa enquanto você termina a configuração"
     },
     "demo": {
-      "title": "Fale em qualquer app, com um único atalho",
+      "title": "Fale em qualquer programa, com um único atalho",
       "hold": "<0>Clique onde você digitaria.</0> <1>Mantenha o atalho pressionado e fale.</1> <2>Solte, e suas palavras aparecem.</2>",
       "tap": "<0>Clique onde você digitaria.</0> <1>Toque no atalho e fale.</1> <2>Toque de novo, e suas palavras aparecem.</2>",
       "apps": {
@@ -164,7 +164,7 @@
       },
       "chat": "Você ainda vem hoje à noite?",
       "noteTitle": "Planos do fim de semana",
-      "screenLabel": "Um laptop: alguém clica em um app, aperta o atalho e fala, e as palavras aparecem onde clicou.",
+      "screenLabel": "Um laptop: alguém clica em um programa, aperta o atalho e fala, e as palavras aparecem onde clicou.",
       "change": "Alterar",
       "yourShortcut": "Seu atalho é",
       "pressKeys": "Pressione as novas teclas",
@@ -202,8 +202,8 @@
     },
     "done": {
       "title": "Tudo pronto",
-      "subMac": "O GodSpeak agora está na barra de menus. Mantenha pressionado ou toque em <keys/> em qualquer app para falar.",
-      "subTray": "O GodSpeak agora está na bandeja do sistema. Mantenha pressionado ou toque em <keys/> em qualquer app para falar.",
+      "subMac": "O GodSpeak agora está na barra de menus. Mantenha pressionado ou toque em <keys/> em qualquer programa para falar.",
+      "subTray": "O GodSpeak agora está na bandeja do sistema. Mantenha pressionado ou toque em <keys/> em qualquer programa para falar.",
       "hint": "Você pode alterar isso depois nos Ajustes",
       "highFiveLabel": "Toca aqui",
       "atLogin": "Abrir o GodSpeak quando eu entrar",
@@ -220,7 +220,7 @@
     },
     "linux": {
       "tryIt": "Não funcionou? <guide>Guia de configuração do Linux</guide>",
-      "done": "Não funciona em outros apps? <guide>Guia de configuração do Linux</guide>"
+      "done": "Não funciona em outros programas? <guide>Guia de configuração do Linux</guide>"
     }
   },
   "modelTable": {
@@ -313,6 +313,11 @@
     "custom": "Personalizado",
     "streaming": "Streaming",
     "active": "Ativo",
+    "statusTooltip": "Status do modelo: {{status}}",
+    "tooltipWithState": "{{name}} ({{state}})",
+    "stateActive": "ativo",
+    "stateLoaded": "carregado na memória",
+    "stateLoading": "carregando na memória",
     "noModelsAvailable": "Nenhum modelo disponível",
     "verifying": "Verificando {{modelName}}...",
     "verifyingGeneric": "Verificando...",
@@ -473,7 +478,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "Aplicativo",
+        "app": "Programa",
         "output": "Saída",
         "transcription": "Transcrição",
         "history": "Histórico",
@@ -533,14 +538,22 @@
       },
       "pasteMethod": {
         "title": "Método de Colar",
-        "description": "Escolha como o texto é inserido. Direto: simula digitação via entrada do sistema. Nenhum: ignora colar, apenas atualiza histórico/área de transferência.",
+        "description": "Como o GodSpeak coloca o texto no programa onde você está. Só um método é usado por vez: o que muda é qual atalho o GodSpeak aperta por você, porque nem todo programa responde ao mesmo.\n\nColar com {{modifier}}+V (padrão): copia o texto e aperta {{modifier}}+V. Funciona na maioria dos programas.\n\nColar com Ctrl+Shift+V: o mesmo, mas com Ctrl+Shift+V. Use em terminais (PowerShell, Windows Terminal, Git Bash), onde o Ctrl+V comum não cola.\n\nColar com Shift+Insert: o mesmo, com Shift+Insert. Alternativa para programas antigos que não respondem ao Ctrl+V.\n\nDigitar direto: simula o teclado e digita o texto letra por letra, sem usar a área de transferência. É mais lento em textos longos.\n\nSó copiar, sem colar: não cola nada. O texto fica na área de transferência e no histórico, para você colar quando quiser.",
         "options": {
-          "clipboard": "Área de Transferência ({{modifier}}+V)",
-          "clipboardCtrlShiftV": "Área de Transferência (Ctrl+Shift+V)",
-          "clipboardShiftInsert": "Área de Transferência (Shift+Insert)",
-          "direct": "Direto",
-          "none": "Nenhum",
+          "clipboard": "Colar com {{modifier}}+V (padrão)",
+          "clipboardCtrlShiftV": "Colar com Ctrl+Shift+V",
+          "clipboardShiftInsert": "Colar com Shift+Insert",
+          "direct": "Digitar direto",
+          "none": "Só copiar, sem colar",
           "externalScript": "Script externo"
+        },
+        "optionDescriptions": {
+          "clipboard": "Copia o texto e aperta {{modifier}}+V. Funciona na maioria dos programas.",
+          "clipboardCtrlShiftV": "Para terminais, onde o Ctrl+V comum não cola.",
+          "clipboardShiftInsert": "Alternativa para programas antigos.",
+          "direct": "Digita letra por letra, sem usar a área de transferência.",
+          "none": "Não cola: o texto fica na área de transferência.",
+          "externalScript": "Executa o seu script para colar."
         },
         "externalScriptPlaceholder": "/caminho/para/seu/script.sh"
       },
@@ -682,6 +695,7 @@
         },
         "noPrompts": "Nenhum prompt disponível",
         "selectPrompt": "Selecionar um prompt",
+        "defaultSuffix": "padrão",
         "createNew": "Criar Novo Prompt",
         "promptLabel": "Rótulo do Prompt",
         "promptLabelPlaceholder": "Digite o nome do prompt",
@@ -697,9 +711,9 @@
       },
       "test": "Testar limpeza",
       "apps": {
-        "title": "Em quais apps limpar",
+        "title": "Em quais programas limpar",
         "description": "Escolha em quais programas a limpeza com IA roda. O programa é o que estava em primeiro plano quando você começou a ditar.\n\nTodos os programas: a limpeza vale em qualquer lugar.\n\nSó nos listados: a limpeza só roda quando o texto vai para um programa da lista.\n\nTodos, menos os listados: a limpeza roda em todo lugar, exceto nos programas da lista.\n\nEnquanto a IA trabalha, aperte o atalho do ditado de novo para pular a limpeza e receber a transcrição sem limpar na hora.",
-        "all": "Todos os apps",
+        "all": "Todos os programas",
         "only": "Só nos marcados",
         "except": "Todos, menos os marcados",
         "none": "Nenhum programa na lista ainda.",
@@ -766,14 +780,14 @@
       },
       "liveLogs": {
         "title": "Logs ao Vivo",
-        "description": "Transmita os logs do aplicativo em tempo real para diagnosticar problemas sem abrir o arquivo de log. Apenas os logs emitidos enquanto este painel estiver aberto são exibidos; respeita a configuração de Nível de Log acima.",
+        "description": "Transmita os logs do programa em tempo real para diagnosticar problemas sem abrir o arquivo de log. Apenas os logs emitidos enquanto este painel estiver aberto são exibidos; respeita a configuração de Nível de Log acima.",
         "live": "Ao Vivo",
         "paused": "Pausado",
         "pause": "Pausar",
         "resume": "Retomar",
         "copied": "Copiado",
         "lineCount": "{{count}} linhas",
-        "empty": "Aguardando logs… As entradas aparecem aqui à medida que o app as emite."
+        "empty": "Aguardando logs… As entradas aparecem aqui à medida que o programa as emite."
       },
       "updateChecks": {
         "label": "Verificar Atualizações",
@@ -871,7 +885,7 @@
       },
       "reliablePaste": {
         "title": "Colagem confiável (Beta)",
-        "description": "Restaura a área de transferência somente depois que o aplicativo de destino realmente lê a transcrição, em vez de após um atraso fixo. Serve para corrigir a colagem do conteúdo antigo da área de transferência quando o sistema está sobrecarregado. Requer um método de colar via área de transferência; apenas macOS e Windows."
+        "description": "Restaura a área de transferência somente depois que o programa de destino realmente lê a transcrição, em vez de após um atraso fixo. Serve para corrigir a colagem do conteúdo antigo da área de transferência quando o sistema está sobrecarregado. Requer um método de colar via área de transferência; apenas macOS e Windows."
       },
       "recordingBuffer": {
         "title": "Buffer de gravação extra",
@@ -913,7 +927,7 @@
         "description": "Mostrar notas de versão após atualizações do GodSpeak"
       },
       "appDataDirectory": {
-        "title": "Diretório de Dados do App",
+        "title": "Diretório de dados do programa",
         "description": "Local onde o GodSpeak armazena seus dados"
       },
       "sourceCode": {
@@ -938,10 +952,10 @@
     "cloud": {
       "engine": {
         "title": "Motor de voz",
-        "label": "Transcrever com",
+        "label": "Transcrever usando",
         "description": "Onde a sua fala vira texto.\n\nNeste computador: um modelo de voz baixado no PC. O áudio nunca sai dele e funciona sem internet.\n\nNuvem: o áudio é enviado para a API do provedor que você configurar abaixo (por exemplo, Groq ou OpenAI). Costuma ser mais rápido e preciso, mas precisa de internet e usa a cota da sua conta.",
-        "local": "Neste computador",
-        "cloud": "Nuvem (API)"
+        "local": "Modelo local",
+        "cloud": "API na nuvem"
       },
       "account": {
         "title": "Conta da transcrição",
@@ -1003,7 +1017,7 @@
       },
       "learn": {
         "title": "Aprender com as minhas correções",
-        "description": "Depois de ditar, se você corrigir um nome ou termo no próprio texto, o GodSpeak adiciona a correção ao dicionário e avisa com uma mensagem.\n\nEle só aprende trocas pequenas de nomes e termos (palavras com letra maiúscula ou número) e nunca em campos de senha. Funciona nos programas que expõem o texto à acessibilidade do Windows (Bloco de Notas, Word, a maioria dos apps nativos); em alguns navegadores e apps Electron pode não funcionar.\n\nPara desfazer algo que ele aprendeu, apague a regra na caixa de correções."
+        "description": "Depois de ditar, se você corrigir um nome ou termo no próprio texto, o GodSpeak adiciona a correção ao dicionário e avisa com uma mensagem.\n\nEle só aprende trocas pequenas de nomes e termos (palavras com letra maiúscula ou número) e nunca em campos de senha. Funciona nos programas que expõem o texto à acessibilidade do Windows (Bloco de Notas, Word, a maioria dos programas nativos); em alguns navegadores e programas Electron pode não funcionar.\n\nPara desfazer algo que ele aprendeu, apague a regra na caixa de correções."
       },
       "copyNoField": {
         "title": "Copiar quando não houver campo de texto",
@@ -1022,7 +1036,9 @@
         "title": "Modelos de voz",
         "description": "O modelo que transcreve a sua voz neste computador. Abra a lista para ver, baixar, filtrar e trocar de modelo.",
         "none": "Nenhum modelo escolhido",
-        "choose": "Toque para ver, baixar e trocar de modelo",
+        "choose": "Baixe, filtre e troque o modelo que transcreve a sua voz",
+        "open": "Ver modelos",
+        "close": "Fechar",
         "hide": "Toque para fechar a lista"
       }
     },
@@ -1087,9 +1103,9 @@
     "noModelSelectedTitle": "Nenhum modelo selecionado",
     "modelDownloadFailed": "Falha no download",
     "pasteFailedTitle": "Falha ao colar o texto",
-    "pasteFailed": "Não foi possível colar o texto no aplicativo ativo.",
-    "pasteBlockedElevatedTitle": "Colagem bloqueada por app admin",
-    "pasteBlockedElevated": "O aplicativo ativo está sendo executado como administrador, então o GodSpeak não consegue colar nele. Você pode copiar a transcrição do Histórico.",
+    "pasteFailed": "Não foi possível colar o texto no programa ativo.",
+    "pasteBlockedElevatedTitle": "Colagem bloqueada por programa admin",
+    "pasteBlockedElevated": "O programa ativo está sendo executado como administrador, então o GodSpeak não consegue colar nele. Você pode copiar a transcrição do Histórico.",
     "postProcessFailedTitle": "Colado sem pós-processamento",
     "postProcessFailed": "O pós-processamento não terminou, então a transcrição foi colada como está.",
     "filePostProcessFailedTitle": "Transcrito sem pós-processamento",
@@ -1116,11 +1132,11 @@
     "errorsAndWarnings": "{{errors}}, {{warnings}}"
   },
   "appLanguage": {
-    "title": "Idioma da Aplicação",
+    "title": "Idioma do programa",
     "description": "Alterar o idioma da interface do GodSpeak"
   },
   "theme": {
-    "title": "Tema do aplicativo",
+    "title": "Tema do programa",
     "description": "Escolha se o GodSpeak segue o tema do sistema ou permanece claro ou escuro",
     "options": {
       "system": "Sistema",

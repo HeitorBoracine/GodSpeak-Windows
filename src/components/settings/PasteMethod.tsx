@@ -23,6 +23,10 @@ export const PasteMethodSetting: React.FC<PasteMethodProps> = React.memo(
 
     const getPasteMethodOptions = (osType: string) => {
       const mod = osType === "macos" ? "Cmd" : "Ctrl";
+      const hint = (key: string) =>
+        t(`settings.advanced.pasteMethod.optionDescriptions.${key}`, {
+          modifier: mod,
+        });
 
       const options: DropdownOption[] = [
         {
@@ -30,6 +34,7 @@ export const PasteMethodSetting: React.FC<PasteMethodProps> = React.memo(
           label: t("settings.advanced.pasteMethod.options.clipboard", {
             modifier: mod,
           }),
+          description: hint("clipboard"),
         },
       ];
 
@@ -39,6 +44,7 @@ export const PasteMethodSetting: React.FC<PasteMethodProps> = React.memo(
         options.push({
           value: "direct",
           label: t("settings.advanced.pasteMethod.options.direct"),
+          description: hint("direct"),
           disabled: osType === "macos",
         });
       }
@@ -46,6 +52,7 @@ export const PasteMethodSetting: React.FC<PasteMethodProps> = React.memo(
       options.push({
         value: "none",
         label: t("settings.advanced.pasteMethod.options.none"),
+        description: hint("none"),
       });
 
       // Add Shift+Insert and Ctrl+Shift+V options for Windows and Linux only
@@ -56,12 +63,14 @@ export const PasteMethodSetting: React.FC<PasteMethodProps> = React.memo(
             label: t(
               "settings.advanced.pasteMethod.options.clipboardCtrlShiftV",
             ),
+            description: hint("clipboardCtrlShiftV"),
           },
           {
             value: "shift_insert",
             label: t(
               "settings.advanced.pasteMethod.options.clipboardShiftInsert",
             ),
+            description: hint("clipboardShiftInsert"),
           },
         );
       }
@@ -71,6 +80,7 @@ export const PasteMethodSetting: React.FC<PasteMethodProps> = React.memo(
         options.push({
           value: "external_script",
           label: t("settings.advanced.pasteMethod.options.externalScript"),
+          description: hint("externalScript"),
         });
       }
 
@@ -84,7 +94,9 @@ export const PasteMethodSetting: React.FC<PasteMethodProps> = React.memo(
     return (
       <SettingContainer
         title={t("settings.advanced.pasteMethod.title")}
-        description={t("settings.advanced.pasteMethod.description")}
+        description={t("settings.advanced.pasteMethod.description", {
+          modifier: osType === "macos" ? "Cmd" : "Ctrl",
+        })}
         descriptionMode={descriptionMode}
         grouped={grouped}
         tooltipPosition="bottom"

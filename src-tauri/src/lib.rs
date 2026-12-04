@@ -40,6 +40,7 @@ mod tray;
 mod tray_i18n;
 mod utils;
 pub mod webkit_renderer;
+mod window_state;
 
 pub use cli::CliArgs;
 #[cfg(debug_assertions)]
@@ -1077,6 +1078,26 @@ pub fn run(cli_args: CliArgs) {
                 }
             }
 
+            // Fundo da janela na cor do tema, para que nunca apareça o branco
+            // padrão do WebView2 antes (ou entre) as telas do programa. Precisa
+            // bater com `--*-color-background` em src/styles/theme.css.
+            {
+                let dark = match get_settings(app.handle()).theme {
+                    settings::Theme::Dark => true,
+                    settings::Theme::Light => false,
+                    settings::Theme::System => main_window
+                        .theme()
+                        .map(|theme| theme == tauri::Theme::Dark)
+                        .unwrap_or(false),
+                };
+                let (r, g, b) = if dark { (0x0f, 0x17, 0x20) } else { (0xfb, 0xfb, 0xfb) };
+                let _ = main_window.set_background_color(Some(tauri::window::Color(r, g, b, 255)));
+            }
+
+            // Último tamanho e posição que a pessoa deixou (depois do ajuste do
+            // macOS acima, para o tamanho guardado valer).
+            window_state::restore(app.handle(), &main_window);
+
             // Disable WebView2 browser accelerators (F5, F6, Ctrl+F, F12, ...).
             // A settings window has no use for them, and pressing F6 while
             // recording a shortcut was reported to turn the whole window white
@@ -1193,7 +1214,9 @@ pub fn run(cli_args: CliArgs) {
 
             Ok(())
         })
-        .on_window_event(|window, event| match event {
+        .on_window_event(|window, event| {
+            window_state::track(window, event);
+            match event {
             tauri::WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
                 let _res = window.hide();
@@ -1221,6 +1244,7 @@ pub fn run(cli_args: CliArgs) {
                 utils::refresh_tray_icon(window.app_handle());
             }
             _ => {}
+            }
         })
         .invoke_handler(invoke_handler)
         .build(tauri::generate_context!())
@@ -1250,6 +1274,8 @@ pub fn run(cli_args: CliArgs) {
             }
             show_main_window(app);
         }
+        // Sair pela bandeja não passa por CloseRequested: grava o tamanho aqui.
+        tauri::RunEvent::ExitRequested { .. } => window_state::save_main(app),
         // No transcription teardown on exit: transcribe.cpp runs only in the
         // worker process, which exits by itself as soon as this process's end
         // of its stdin closes, even if it is hung. Waiting on an unload here

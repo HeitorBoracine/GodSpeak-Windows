@@ -101,6 +101,26 @@ function App() {
     checkOnboardingStatus();
   }, []);
 
+  // O esqueleto de index.html fica até a tela real estar montada e pintada;
+  // aí some com um fade, em vez de a janela passar por branco ou vazio.
+  const appReady = onboardingStep !== null;
+  useEffect(() => {
+    if (!appReady) return;
+    const boot = document.getElementById("boot");
+    if (!boot) return;
+    let timer: number | undefined;
+    const frame = requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        boot.classList.add("boot-hide");
+        timer = window.setTimeout(() => boot.remove(), 300);
+      }),
+    );
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [appReady]);
+
   // Initialize RTL direction when language changes
   useEffect(() => {
     initializeRTL(i18n.language);
@@ -331,9 +351,7 @@ function App() {
           <div className="flex-1 flex flex-col overflow-hidden">
             <div ref={settingsScrollRef} className="flex-1 overflow-y-auto">
               {/* Models fills the window: its table scrolls, not the page. */}
-              <div
-                className="flex flex-col items-center p-4 gap-4"
-              >
+              <div className="flex flex-col items-center p-4 gap-4">
                 <SecureInputWarning />
                 {renderSettingsContent(
                   currentSection,

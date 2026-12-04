@@ -313,6 +313,11 @@
     "custom": "Custom",
     "streaming": "Streaming",
     "active": "Active",
+    "statusTooltip": "Model status: {{status}}",
+    "tooltipWithState": "{{name}} ({{state}})",
+    "stateActive": "active",
+    "stateLoaded": "loaded in memory",
+    "stateLoading": "loading into memory",
     "noModelsAvailable": "No models available",
     "verifying": "Verifying {{modelName}}...",
     "verifyingGeneric": "Verifying...",
@@ -533,14 +538,22 @@
       },
       "pasteMethod": {
         "title": "Paste Method",
-        "description": "Choose how text is inserted. Direct: simulates typing via system input. None: skips paste, only updates history/clipboard.",
+        "description": "How GodSpeak puts the text into the program you are in. Only one method is used at a time: what changes is which shortcut GodSpeak presses for you, because not every program responds to the same one.\n\nPaste with {{modifier}}+V (default): copies the text and presses {{modifier}}+V. Works in most programs.\n\nPaste with Ctrl+Shift+V: the same, with Ctrl+Shift+V. Use it in terminals (PowerShell, Windows Terminal, Git Bash), where plain Ctrl+V doesn't paste.\n\nPaste with Shift+Insert: the same, with Shift+Insert. An alternative for older programs that ignore Ctrl+V.\n\nType directly: simulates the keyboard and types the text letter by letter, without using the clipboard. Slower for long text.\n\nCopy only, don't paste: pastes nothing. The text stays on the clipboard and in history for you to paste whenever you like.",
         "options": {
-          "clipboard": "Clipboard ({{modifier}}+V)",
-          "clipboardCtrlShiftV": "Clipboard (Ctrl+Shift+V)",
-          "clipboardShiftInsert": "Clipboard (Shift+Insert)",
-          "direct": "Direct",
-          "none": "None",
+          "clipboard": "Paste with {{modifier}}+V (default)",
+          "clipboardCtrlShiftV": "Paste with Ctrl+Shift+V",
+          "clipboardShiftInsert": "Paste with Shift+Insert",
+          "direct": "Type directly",
+          "none": "Copy only, don't paste",
           "externalScript": "External Script"
+        },
+        "optionDescriptions": {
+          "clipboard": "Copies the text and presses {{modifier}}+V. Works in most programs.",
+          "clipboardCtrlShiftV": "For terminals, where plain Ctrl+V doesn't paste.",
+          "clipboardShiftInsert": "An alternative for older programs.",
+          "direct": "Types letter by letter, without using the clipboard.",
+          "none": "Doesn't paste: the text stays on the clipboard.",
+          "externalScript": "Runs your script to paste."
         },
         "externalScriptPlaceholder": "/path/to/your/script.sh"
       },
@@ -682,6 +695,7 @@
         },
         "noPrompts": "No prompts available",
         "selectPrompt": "Select a prompt",
+        "defaultSuffix": "default",
         "createNew": "Create New Prompt",
         "promptLabel": "Prompt Label",
         "promptLabelPlaceholder": "Enter prompt name",
@@ -938,10 +952,10 @@
     "cloud": {
       "engine": {
         "title": "Speech engine",
-        "label": "Transcribe with",
+        "label": "Transcribe using",
         "description": "Where your speech is turned into text.\n\nThis computer: a speech model downloaded to this PC. The audio never leaves it and it works offline.\n\nCloud: the audio is sent to the API of the provider you set up below (for example Groq or OpenAI). It is usually faster and more accurate, but it needs internet and uses your account's quota.",
-        "local": "This computer",
-        "cloud": "Cloud (API)"
+        "local": "Local model",
+        "cloud": "Cloud API"
       },
       "account": {
         "title": "Transcription account",
@@ -1022,7 +1036,9 @@
         "title": "Speech models",
         "description": "The model that turns your voice into text on this computer. Open the list to browse, download, filter and switch models.",
         "none": "No model selected",
-        "choose": "Tap to browse, download and switch models",
+        "choose": "Download, filter and switch the model that transcribes your voice",
+        "open": "Browse models",
+        "close": "Close",
         "hide": "Tap to close the list"
       }
     },

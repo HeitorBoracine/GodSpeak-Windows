@@ -39,6 +39,8 @@ const worthShowing = (el: HTMLElement, title: string): boolean => {
 interface Shown {
   text: string;
   rect: DOMRect;
+  /** Numa linha só, sem quebrar (`data-gs-nowrap` no elemento). */
+  nowrap: boolean;
 }
 
 /**
@@ -104,7 +106,11 @@ export const TitleTooltips: React.FC = () => {
 
     const show = (el: HTMLElement, text: string) => {
       visible = true;
-      setShown({ text, rect: el.getBoundingClientRect() });
+      setShown({
+        text,
+        rect: el.getBoundingClientRect(),
+        nowrap: el.hasAttribute("data-gs-nowrap"),
+      });
     };
 
     const onOver = (event: PointerEvent) => {
@@ -208,7 +214,7 @@ export const TitleTooltips: React.FC = () => {
         left: place?.left ?? -9999,
         visibility: place ? "visible" : "hidden",
       }}
-      className="pointer-events-none fixed z-[9999] w-max max-w-[248px] whitespace-pre-line rounded-[9px] bg-plum px-[11px] py-[7px] text-start font-ui text-label leading-[17px] text-background shadow-[0_8px_24px_-10px_rgba(0,0,0,0.45)]"
+      className={`pointer-events-none fixed z-[9999] w-max rounded-[9px] ${shown.nowrap ? "whitespace-nowrap" : "max-w-[248px] whitespace-pre-line"} bg-plum px-[11px] py-[7px] text-start font-ui text-label leading-[17px] text-background shadow-[0_8px_24px_-10px_rgba(0,0,0,0.45)]`}
     >
       <span className="block">{shown.text}</span>
       <span

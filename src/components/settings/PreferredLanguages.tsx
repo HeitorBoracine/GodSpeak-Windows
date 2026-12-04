@@ -5,6 +5,7 @@ import { LanguageChip, useLanguagePicker } from "../shared/LanguagePicker";
 import { suggestedLanguages } from "@/lib/utils/languageSuggestions";
 import { isWeakLanguage } from "@/lib/models/catalog";
 import { useSettings } from "../../hooks/useSettings";
+import { useMenuFlip } from "../../hooks/useMenuFlip";
 import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 import { cjkSubsetFont } from "@/lib/utils/cjkFont";
 import { languageList } from "../../lib/constants/languages";
@@ -121,15 +122,20 @@ const LanguageMenu: React.FC<{
     ...matches.filter((l) => !pinned.includes(l.code)),
   ];
   const firstAddable = rows.find((l) => !languages.includes(l.code))?.code;
+  // The menu only exists while open; flip it up when it would be cut off.
+  const menuRef = useRef<HTMLDivElement>(null);
+  const flip = useMenuFlip(true, menuRef);
 
   return (
     <div
+      ref={menuRef}
+      style={flip.maxHeight ? { maxHeight: flip.maxHeight } : undefined}
       // Keep focus in the search: WebKit doesn't focus a pressed button, so
       // the blur would close the menu before the click lands.
       onMouseDown={(e) => {
         if (e.target !== inputRef.current) e.preventDefault();
       }}
-      className="absolute end-0 top-full z-50 mt-1 w-[248px] overflow-hidden rounded-lg border border-line bg-background text-start shadow-lg"
+      className={`absolute end-0 ${flip.up ? "bottom-full mb-1" : "top-full mt-1"} z-50 w-[248px] overflow-hidden rounded-lg border border-line bg-background text-start shadow-lg`}
     >
       <label className="flex items-center gap-2 border-b border-line px-3 text-ink-3">
         <SearchIcon />

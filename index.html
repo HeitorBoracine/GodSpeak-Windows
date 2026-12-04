@@ -4,10 +4,62 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GodSpeak</title>
+    <script>
+      // O tema da última vez, antes de qualquer outra coisa carregar: o fundo e
+      // o esqueleto abaixo já nascem na cor certa (mesma chave de lib/utils/theme.ts).
+      try {
+        var t = localStorage.getItem("handy.theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <style>
+      /* Esqueleto de carregamento: aparece no mesmo instante em que a janela,
+         enquanto o programa ainda monta. Cores iguais às de styles/theme.css. */
+      :root { --boot-bg: #fbfbfb; --boot-fill: rgba(128, 128, 128, 0.13); --boot-line: rgba(128, 128, 128, 0.22); --boot-shine: rgba(128, 128, 128, 0.12); color-scheme: light; }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) { --boot-bg: #0f1720; color-scheme: dark; }
+      }
+      :root[data-theme="dark"] { --boot-bg: #0f1720; color-scheme: dark; }
+      html, body { margin: 0; background: var(--boot-bg); }
+      #boot { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; background: var(--boot-bg); transition: opacity 0.22s ease; pointer-events: none; }
+      #boot.boot-hide { opacity: 0; }
+      #boot .bar { height: 32px; flex: none; border-bottom: 1px solid var(--boot-line); }
+      #boot .body { flex: 1; min-height: 0; display: flex; }
+      #boot .side { width: 160px; flex: none; box-sizing: border-box; border-right: 1px solid var(--boot-line); padding: 12px 8px; display: flex; flex-direction: column; gap: 8px; }
+      #boot .main { flex: 1; min-width: 0; padding: 16px; box-sizing: border-box; overflow: hidden; }
+      #boot .col { max-width: 768px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+      #boot .foot { height: 36px; flex: none; border-top: 1px solid var(--boot-line); }
+      #boot .sk { border-radius: 8px; background: linear-gradient(100deg, var(--boot-fill) 30%, var(--boot-shine) 50%, var(--boot-fill) 70%) var(--boot-fill); background-size: 250% 100%; animation: boot-shimmer 1.4s ease-in-out infinite; }
+      #boot .item { height: 34px; }
+      #boot .label { height: 12px; width: 120px; border-radius: 6px; margin: 6px 0 0 4px; }
+      #boot .card { border-radius: 10px; }
+      @keyframes boot-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+      @media (prefers-reduced-motion: reduce) { #boot .sk { animation: none; } }
+    </style>
   </head>
 
   <body>
     <div id="root"></div>
+    <div id="boot" aria-hidden="true">
+      <div class="bar"></div>
+      <div class="body">
+        <div class="side">
+          <div class="sk item"></div><div class="sk item"></div><div class="sk item"></div>
+          <div class="sk item"></div><div class="sk item"></div><div class="sk item"></div>
+        </div>
+        <div class="main">
+          <div class="col">
+            <div class="sk label"></div>
+            <div class="sk card" style="height: 132px"></div>
+            <div class="sk label"></div>
+            <div class="sk card" style="height: 84px"></div>
+            <div class="sk label"></div>
+            <div class="sk card" style="height: 170px"></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

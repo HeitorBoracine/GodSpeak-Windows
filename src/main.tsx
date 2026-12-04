@@ -35,3 +35,7 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <App />
   </React.StrictMode>,
 );
+
+// Rede de segurança: se o programa nunca ficar pronto, o esqueleto não pode
+// esconder a tela de erro para sempre (App.tsx o tira assim que monta).
+window.setTimeout(() => document.getElementById("boot")?.remove(), 15000);
