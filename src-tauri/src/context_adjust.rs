@@ -58,6 +58,21 @@ fn needs_sentence_start(before: &str) -> bool {
     matches!((chars.next(), chars.next()), (Some(c), None) if "-–—•*".contains(c))
 }
 
+/// O cursor está no começo do campo ou de uma linha (só espaços antes dele)?
+fn at_line_start(before: &str) -> bool {
+    let trimmed = before.trim_end_matches([' ', '\t', '\u{00A0}']);
+    trimmed.is_empty() || trimmed.ends_with(['\n', '\r'])
+}
+
+fn capitalize_line_start(text: &str) -> String {
+    match text.chars().next() {
+        Some(first) if first.is_lowercase() && !looks_technical_start(text) => {
+            first.to_uppercase().collect::<String>() + &text[first.len_utf8()..]
+        }
+        _ => text.to_string(),
+    }
+}
+
 /// Texto técnico (caminho, endereço, e-mail, flag): não se mexe na primeira letra.
 fn looks_technical_start(text: &str) -> bool {
     let token: String = text.chars().take_while(|c| !c.is_whitespace()).collect();
@@ -192,6 +207,10 @@ pub fn prepare(
     }
     if !ai_used_context {
         body = adjust_case(&body, before, protected);
+    } else if at_line_start(before) {
+        // A IA às vezes se confunde com a vírgula da linha de cima ("Boa tarde,")
+        // e começa em minúscula. Em começo de linha a maiúscula é regra.
+        body = capitalize_line_start(&body);
     }
     body = adjust_trailing_period(&body, after);
     let lead = leading_spacer(before, &body);
@@ -270,6 +289,20 @@ mod tests {
         assert_eq!(
             prepare("Maria chegou", "Ontem ", "", true, &none()),
             "Maria chegou"
+        );
+    }
+
+    #[test]
+    fn a_new_line_starts_with_a_capital_even_when_the_ai_chose_lowercase() {
+        // "Boa tarde," + linhas em branco, e a IA devolveu minúscula.
+        assert_eq!(
+            prepare("olá, tudo bem?", "Boa tarde,\n\n", "", true, &none()),
+            "Olá, tudo bem?"
+        );
+        // Mesma frase (sem quebra de linha): a decisão da IA continua valendo.
+        assert_eq!(
+            prepare("olá, tudo bem?", "Boa tarde,", "", true, &none()),
+            " olá, tudo bem?"
         );
     }
 
