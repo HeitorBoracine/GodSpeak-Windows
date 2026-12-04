@@ -18,14 +18,18 @@
     "advanced": "Advanced",
     "postProcessing": "Post Process",
     "history": "History",
-    "debug": "Debug",
-    "about": "About"
+    "debug": "Diagnostics",
+    "about": "About",
+    "cloud": "AI & cloud",
+    "text": "Text",
+    "dictation": "Dictation",
+    "shortcut": "Shortcut"
   },
   "onboarding": {
     "customModelDescription": "Not officially supported",
     "migration": {
       "title": "Your models need an update",
-      "description": "Handy now uses a newer kind of model. Download the new version to keep transcribing. Old versions will be removed.",
+      "description": "GodSpeak now uses a newer kind of model. Download the new version to keep transcribing. Old versions will be removed.",
       "replaces": "Replaces {{name}}",
       "oldFormat": "Old format",
       "failed": "Download failed",
@@ -62,11 +66,11 @@
     "permissions": {
       "microphone": {
         "name": "Microphone",
-        "why": "So Handy can hear you. Audio is turned into text on this computer and never uploaded."
+        "why": "So GodSpeak can hear you. Audio is turned into text on this computer and never uploaded."
       },
       "accessibility": {
         "name": "Accessibility",
-        "why": "So your shortcut works in every app, and Handy can type the text where your cursor is."
+        "why": "So your shortcut works in every app, and GodSpeak can type the text where your cursor is."
       },
       "errors": {
         "checkFailed": "Failed to check permissions. Please try again.",
@@ -80,12 +84,12 @@
       "openSettings": "Open settings",
       "allowed": "Allowed",
       "waiting": "Waiting",
-      "turnOnMac": "Turn on Handy in System Settings, then come back here.",
+      "turnOnMac": "Turn on GodSpeak in System Settings, then come back here.",
       "turnOnWindows": "Turn on microphone access in Windows Settings, then come back here.",
       "hintBoth": "Allow both to continue",
       "hintMicrophone": "Allow the microphone to continue",
       "welcomeBack": "Welcome back. Picking up where you left off.",
-      "relaunch": "Shortcut not responding after this? <relaunch>Relaunch Handy</relaunch> and you'll land right back here."
+      "relaunch": "Shortcut not responding after this? <relaunch>Relaunch GodSpeak</relaunch> and you'll land right back here."
     },
     "shell": {
       "back": "Back",
@@ -96,11 +100,11 @@
       "title": "Speak instead of typing, in any app",
       "subtitle": "Pick the languages you will dictate in",
       "languagesLabel": "Languages",
-      "noMatch": "No language matches “{{query}}”. Handy's models cover about 100 languages; more are in settings.",
+      "noMatch": "No language matches “{{query}}”. GodSpeak's models cover about 100 languages; more are in settings.",
       "appLanguage": "App language",
       "menusIn": "Menus in <b>{{language}}</b>",
       "chinese": {
-        "question": "You speak {{languages}}. Which characters should Handy write?",
+        "question": "You speak {{languages}}. Which characters should GodSpeak write?",
         "label": "Chinese characters",
         "zh-Hans": "Simplified",
         "zh-Hant": "Taiwan",
@@ -170,7 +174,7 @@
     },
     "try": {
       "title": "Give it a try!",
-      "subtitle": "Handy's in the corner to help walk you through it",
+      "subtitle": "GodSpeak's in the corner to help walk you through it",
       "noteLabel": "Note",
       "placeholder": "New note",
       "hold": "Hold <keys/> and talk.",
@@ -198,14 +202,14 @@
     },
     "done": {
       "title": "You're all set",
-      "subMac": "Handy's in your menu bar now. Hold or tap <keys/> in any app to talk.",
-      "subTray": "Handy's in your system tray now. Hold or tap <keys/> in any app to talk.",
+      "subMac": "GodSpeak's in your menu bar now. Hold or tap <keys/> in any app to talk.",
+      "subTray": "GodSpeak's in your system tray now. Hold or tap <keys/> in any app to talk.",
       "hint": "You can change these later in Settings",
       "highFiveLabel": "High five",
-      "atLogin": "Start Handy when I log in",
+      "atLogin": "Start GodSpeak when I log in",
       "finish": "Done",
       "panel": {
-        "name": "Handy",
+        "name": "GodSpeak",
         "ready": "Ready",
         "languages": "Languages",
         "model": "Speech model",
@@ -330,7 +334,7 @@
     "general": {
       "title": "General",
       "shortcut": {
-        "title": "Handy Shortcuts",
+        "title": "GodSpeak Shortcuts",
         "description": "Configure keyboard shortcuts to trigger speech-to-text recording",
         "loading": "Loading shortcuts...",
         "none": "No shortcuts configured",
@@ -338,7 +342,7 @@
         "pressKeys": "Press keys...",
         "bindings": {
           "transcribe": {
-            "name": "Transcribe Shortcut",
+            "name": "Dictation shortcut",
             "description": "The keyboard shortcut to record and transcribe your voice."
           },
           "cancel": {
@@ -346,8 +350,8 @@
             "description": "The keyboard shortcut to cancel the current recording."
           },
           "transcribe_with_post_process": {
-            "name": "Post-Processing Hotkey",
-            "description": "Optional: A dedicated hotkey that always applies AI post-processing to your transcription."
+            "name": "Dictation with cleanup shortcut",
+            "description": "Optional: a dedicated shortcut that always dictates with AI cleanup, even if cleanup is off for the other dictations."
           }
         },
         "errors": {
@@ -372,7 +376,7 @@
       },
       "preferredLanguages": {
         "title": "Preferred Languages",
-        "description": "The languages you speak. Handy uses them to recommend models.",
+        "description": "The languages you speak. GodSpeak uses them to recommend models.",
         "noMatch": "No language matches “{{query}}”",
         "weak": "No model recognizes {{languages}} well yet."
       },
@@ -399,17 +403,17 @@
         "fits": "For your languages",
         "untested": "Untested"
       },
-      "untestedNote": "Not tested with Handy. They may be slower or make more mistakes.",
+      "untestedNote": "Not tested with GodSpeak. They may be slower or make more mistakes.",
       "untestedHidden_one": "{{count}} more model isn’t tuned for dictation. Search to find it.",
       "untestedHidden_other": "{{count}} more models aren’t tuned for dictation. Search to find one.",
-      "emptyYours": "No models yet. Pick one below: it downloads, then Handy uses it.",
+      "emptyYours": "No models yet. Pick one below: it downloads, then GodSpeak uses it.",
       "showMore": "Show {{count}} more",
       "showFewer": "Show fewer",
       "download": "Download and use",
       "downloadingThenUse": "{{percent}}% of {{total}}, then switches",
       "loading": "Loading…",
       "deleteAsk": "Delete {{name}}? It frees {{size}}.",
-      "deleteAskActive": "Delete {{name}}? Handy can’t transcribe until you pick another.",
+      "deleteAskActive": "Delete {{name}}? GodSpeak can’t transcribe until you pick another.",
       "cancel": "Cancel",
       "deleteModel": "Delete {{name}}",
       "cancelDownload": "Stop downloading {{name}}",
@@ -423,21 +427,21 @@
         "marks": "? hasn’t been measured yet. — doesn’t hear that language."
       },
       "retiredNotice": {
-        "title": "Old models no longer work with Handy",
+        "title": "Old models no longer work with GodSpeak",
         "description": "They're taking up {{size}} on your computer.",
         "delete": "Delete models",
         "deleteFailed": "Some old models couldn't be deleted. Check the log for details."
       },
       "rescan": {
         "label": "Rescan",
-        "tooltip": "Rescan for models added to the models folder or Hugging Face cache outside Handy"
+        "tooltip": "Rescan for models added to the models folder or Hugging Face cache outside GodSpeak"
       }
     },
     "languages": {
-      "title": "Languages"
+      "title": "Speech language"
     },
     "sound": {
-      "title": "Sound",
+      "title": "Recording and audio",
       "microphone": {
         "title": "Microphone",
         "description": "Select your preferred microphone device",
@@ -451,19 +455,21 @@
         "channel": "Channel {{n}}"
       },
       "audioFeedback": {
-        "label": "Audio Feedback",
+        "label": "Start and stop sounds",
         "description": "Play sound when recording starts and stops"
       },
       "outputDevice": {
-        "title": "Output Device",
+        "title": "Sound output device",
         "description": "Select your preferred audio output device for feedback sounds",
         "placeholder": "Select output device...",
         "loading": "Loading..."
       },
       "volume": {
-        "title": "Volume",
+        "title": "Sound volume",
         "description": "Adjust the volume of audio feedback sounds"
-      }
+      },
+      "previewTheme": "Preview sound theme (plays start then stop)",
+      "defaultDevice": "Default"
     },
     "advanced": {
       "groups": {
@@ -500,11 +506,11 @@
       },
       "autostart": {
         "label": "Launch on Startup",
-        "description": "Automatically start Handy when you log in to your computer."
+        "description": "Automatically start GodSpeak when you log in to your computer."
       },
       "showTrayIcon": {
         "label": "Show Tray Icon",
-        "description": "Display the Handy icon in the system tray."
+        "description": "Display the GodSpeak icon in the system tray."
       },
       "overlay": {
         "style": {
@@ -569,7 +575,7 @@
         "description": "Automatically translate speech from other languages to English during transcription."
       },
       "modelUnload": {
-        "title": "Unload Model",
+        "title": "Unload the model from memory",
         "description": "Automatically free GPU/CPU memory when the model hasn't been used for the specified time",
         "options": {
           "never": "Never",
@@ -583,7 +589,7 @@
         }
       },
       "customWords": {
-        "title": "Custom Words",
+        "title": "Uncommon words",
         "description": "Help supported models recognize names and specialized terms. Fuzzy correction is currently limited to words using A–Z and numbers.",
         "placeholder": "Add a word",
         "add": "Add",
@@ -591,7 +597,7 @@
         "duplicate": "\"{{word}}\" already exists"
       },
       "voiceActivityDetection": {
-        "title": "Voice Activity Detection",
+        "title": "Filter silence",
         "description": "Filter silence from recordings. Streaming-capable models use a longer VAD tail; disabling VAD records raw audio."
       },
       "longFormChunking": {
@@ -613,7 +619,7 @@
         }
       },
       "fillerWordRemoval": {
-        "title": "Remove Filler Words",
+        "title": "Remove hesitations",
         "description": "Removes common hesitation words from transcriptions. Turn off to keep them."
       },
       "chineseScript": {
@@ -688,6 +694,19 @@
         "cancel": "Cancel",
         "selectToEdit": "Select a prompt above to view and edit its details.",
         "createFirst": "Click 'Create New Prompt' above to create your first post-processing prompt."
+      },
+      "test": "Test cleanup",
+      "apps": {
+        "title": "Which apps to clean in",
+        "description": "Choose in which programs AI cleanup runs. The program is the one in the foreground when you start dictating.\n\nAll programs: cleanup applies everywhere.\n\nOnly the listed ones: cleanup runs only when the text goes into a listed program.\n\nAll except the listed ones: cleanup runs everywhere but in the listed programs.\n\nWhile the AI is working, press the dictation shortcut again to skip the cleanup and get the plain transcript right away.",
+        "all": "All apps",
+        "only": "Only marked apps",
+        "except": "All except marked apps",
+        "none": "No program listed yet.",
+        "remove": "Remove",
+        "pick": "Open programs...",
+        "manual": "or type the .exe name",
+        "add": "Add"
       }
     },
     "history": {
@@ -716,10 +735,27 @@
       "showMore": "Show more",
       "showLess": "Show less",
       "dropTitle": "Drop to transcribe",
-      "dropDescription": "It'll show up in History."
+      "dropDescription": "It'll show up in History.",
+      "search": "Search the history",
+      "retryCurrent": "Use the current setting",
+      "retryLocal": "On this computer",
+      "retryCloud": "In the cloud",
+      "correction": {
+        "button": "Create a correction from this text",
+        "title": "Create a correction",
+        "description": "Edit the text the way it should have come out. GodSpeak turns each change into an exact correction that is applied to future dictations.",
+        "textLabel": "Corrected text",
+        "rulesTitle": "Corrections that will be added",
+        "noChanges": "Change something in the text above to create a correction.",
+        "cancel": "Cancel",
+        "save_one": "Add {{count}} correction",
+        "save_other": "Add {{count}} corrections",
+        "saveEmpty": "Add correction"
+      },
+      "keeping": "Keeping dictations"
     },
     "debug": {
-      "title": "Debug",
+      "title": "Diagnostics",
       "logDirectory": {
         "title": "Log Directory",
         "description": "Location where log files are stored"
@@ -741,7 +777,7 @@
       },
       "updateChecks": {
         "label": "Check for Updates",
-        "description": "Automatically check for new versions of Handy",
+        "description": "Automatically check for new versions of GodSpeak",
         "lockedDescription": "Disabled by system configuration (HANDY_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -782,12 +818,12 @@
         "description": "Sensitivity for custom word corrections"
       },
       "historyLimit": {
-        "title": "History Limit",
+        "title": "How many dictations to keep",
         "description": "Maximum number of history entries to keep",
         "entries": "entries"
       },
       "recordingRetention": {
-        "title": "Auto-Delete Recordings",
+        "title": "Keep each dictation's audio",
         "description": "Automatically delete old recordings to save space",
         "never": "Never",
         "preserveLimit": "Keep latest {{count}}",
@@ -805,11 +841,11 @@
         "description": "Microphone to use when laptop lid is closed"
       },
       "postProcessingToggle": {
-        "label": "Post Processing",
-        "description": "Enable AI-powered text refinement after transcription"
+        "label": "Refine the transcript",
+        "description": "After transcribing, an AI removes hesitations and fixes punctuation and spelling, following the cleanup instructions. It needs an AI account (provider, key and model). Without the key, the text comes out unrefined."
       },
       "muteWhileRecording": {
-        "label": "Mute While Recording",
+        "label": "Mute sound while recording",
         "description": "Mute system audio during recording"
       },
       "appendTrailingSpace": {
@@ -847,7 +883,7 @@
       },
       "keyboardDiagnostic": {
         "title": "Keyboard Diagnostic",
-        "description": "Checks whether keyboard events reach Handy. Only event counts are recorded — never which keys you press.",
+        "description": "Checks whether keyboard events reach GodSpeak. Only event counts are recorded — never which keys you press.",
         "run": "Run 10s diagnostic",
         "running": "Listening… press your shortcut a few times (e.g. Option+Space)",
         "secureInputLabel": "Secure Input",
@@ -861,7 +897,7 @@
         "mouse": "Mouse",
         "verdictBlocked": "Secure Input is blocking key events — keyed shortcuts cannot work until it is resolved.",
         "verdictSuspicious": "Modifier events arrived but no key events — something is suppressing keys even though Secure Input reports disabled. Please report this on GitHub.",
-        "verdictOk": "Key events are reaching Handy normally.",
+        "verdictOk": "Key events are reaching GodSpeak normally.",
         "verdictNoEvents": "No events captured — did you press any keys during the test?",
         "failed": "Diagnostic failed: {{error}}"
       }
@@ -870,15 +906,15 @@
       "title": "About",
       "version": {
         "title": "Version",
-        "description": "Current version of Handy"
+        "description": "Current version of GodSpeak"
       },
       "whatsNewUpdates": {
         "label": "Show What's New",
-        "description": "Show release notes after Handy updates"
+        "description": "Show release notes after GodSpeak updates"
       },
       "appDataDirectory": {
         "title": "App Data Directory",
-        "description": "Location where Handy stores its data"
+        "description": "Location where GodSpeak stores its data"
       },
       "sourceCode": {
         "title": "Source Code",
@@ -887,7 +923,7 @@
       },
       "supportDevelopment": {
         "title": "Support Development",
-        "description": "Help us continue building Handy",
+        "description": "Help us continue building GodSpeak",
         "button": "Donate"
       },
       "acknowledgments": {
@@ -895,8 +931,107 @@
         "ggml": {
           "title": "ggml",
           "description": "High-performance tensor library for on-device machine learning inference",
-          "details": "Handy's local speech-to-text is built on transcribe.cpp and ggml. Thanks to the amazing work by Georgi Gerganov and contributors."
+          "details": "GodSpeak's local speech-to-text is built on transcribe.cpp and ggml. Thanks to the amazing work by Georgi Gerganov and contributors."
         }
+      }
+    },
+    "cloud": {
+      "engine": {
+        "title": "Speech engine",
+        "label": "Transcribe with",
+        "description": "Where your speech is turned into text.\n\nThis computer: a speech model downloaded to this PC. The audio never leaves it and it works offline.\n\nCloud: the audio is sent to the API of the provider you set up below (for example Groq or OpenAI). It is usually faster and more accurate, but it needs internet and uses your account's quota.",
+        "local": "This computer",
+        "cloud": "Cloud (API)"
+      },
+      "account": {
+        "title": "Transcription account",
+        "description": "Used when the speech engine (in the Dictation tab) is Cloud. It can be a different account from the one used for AI cleanup.",
+        "provider": "Provider",
+        "providerDescription": "Any service that follows OpenAI's audio transcription API. Groq has a free plan; choose Custom for another service or your own server.",
+        "baseUrl": "API address",
+        "baseUrlDescription": "The base address of the API, without the final path (without /audio/transcriptions).",
+        "apiKey": "API key",
+        "apiKeyDescription": "The secret key of your account. It is stored only on this computer. The same key is used by this provider in AI cleanup, if you pick it there too.",
+        "model": "Transcription model",
+        "modelDescription": "Name of the speech model the API will use (for example whisper-large-v3-turbo on Groq). Use \"Refresh model list\" to see what your account offers."
+      },
+      "refreshModels": "Refresh model list",
+      "loadingModels": "Loading...",
+      "noModels": "The API did not list any models.",
+      "test": "Test cloud transcription",
+      "testing": "Testing...",
+      "cleanup": {
+        "title": "AI cleanup",
+        "instructions": "Cleanup instructions",
+        "sameAccount": {
+          "title": "Use the same account as transcription",
+          "description": "On: cleanup uses the same provider and API key as cloud transcription (like on Android). Off: you pick a different provider and key just for cleanup."
+        }
+      },
+      "testAccount": "Test transcription account"
+    },
+    "text": {
+      "title": "Text adjustments",
+      "numbers": {
+        "title": "Numbers as digits",
+        "description": "Writes spoken numbers as digits, in English and Portuguese: \"twenty five\" becomes 25, \"vinte e cinco\" becomes 25, \"três vírgula cinco\" becomes 3,5 and \"dez por cento\" becomes 10%.\n\nA lone \"um\", \"uma\" or \"one\" stays as text, because it is usually an article or a pronoun. Works with any engine (this computer or cloud)."
+      },
+      "replacements": {
+        "title": "Exact corrections",
+        "description": "One rule per line, in the format: what it writes -> what you meant.\n\nExample: cloud code -> Claude Code\n\nThe swap applies to whole words or phrases, ignoring upper and lower case. It runs with any engine and after the fuzzy custom-word matching. Your rules have the last word.",
+        "placeholder": "cloud code -> Claude Code"
+      },
+      "cleanup": {
+        "title": "Automatic cleanup"
+      },
+      "dictionary": {
+        "title": "Dictionary"
+      },
+      "insertion": {
+        "title": "Text insertion"
+      },
+      "fuzzy": {
+        "title": "Fix words similar to the list",
+        "description": "Replaces, in the text, words that look like one of the \"Uncommon words\" with the spelling you wrote in the list. For example, \"cloud code\" becomes \"Claude Code\" if \"Claude Code\" is on the list.\n\nWorks with any engine, including the one on this computer, and without internet.",
+        "sensitivity": {
+          "title": "Sensitivity",
+          "description": "How similar a word must be to get swapped.\n\nConservative: only swaps when it is nearly identical.\n\nBalanced (the default): catches cases like \"cloud code\" → \"Claude Code\".\n\nAggressive: swaps more, but may touch a word that was correct.",
+          "conservative": "Conservative",
+          "balanced": "Balanced",
+          "aggressive": "Aggressive"
+        }
+      },
+      "learn": {
+        "title": "Learn from my corrections",
+        "description": "After dictating, if you fix a name or term in the text itself, GodSpeak adds the fix to the dictionary and tells you with a message.\n\nIt only learns small fixes of names and terms (words with a capital letter or a digit) and never in password fields. It works in programs that expose their text to Windows accessibility (Notepad, Word, most native apps); in some browsers and Electron apps it may not work.\n\nTo undo something it learned, delete the rule in the corrections box."
+      },
+      "copyNoField": {
+        "title": "Copy when there is no text field",
+        "description": "If no text field is in focus when dictation ends (for example, you are on the desktop or in a file list), the text stays in the clipboard instead of being pasted into nothing. Just press Ctrl+V wherever you like.\n\nIt only acts when it is certain there is nowhere to type; when in doubt, the text is pasted as usual."
+      }
+    },
+    "dictation": {
+      "engine": {
+        "title": "Speech engine"
+      },
+      "tail": {
+        "title": "Keep recording after release",
+        "description": "Keeps recording for this long after you release the shortcut, so the last syllable is not cut off if you let go a moment before finishing speaking. With 0, recording stops at once."
+      },
+      "model": {
+        "title": "Speech models",
+        "description": "The model that turns your voice into text on this computer. Open the list to browse, download, filter and switch models.",
+        "none": "No model selected",
+        "choose": "Tap to browse, download and switch models",
+        "hide": "Tap to close the list"
+      }
+    },
+    "shortcut": {
+      "use": {
+        "title": "Using the shortcut"
+      },
+      "window": {
+        "title": "Recording window"
       }
     }
   },
@@ -916,7 +1051,7 @@
     "portableUpdateBrowseButton": "Open GitHub Releases"
   },
   "whatsNew": {
-    "title": "New in Handy v{{version}}"
+    "title": "New in GodSpeak v{{version}}"
   },
   "common": {
     "playbackPosition": "Playback position",
@@ -927,7 +1062,10 @@
     "open": "Open",
     "copy": "Copy",
     "clear": "Clear",
-    "noOptionsFound": "No options found"
+    "noOptionsFound": "No options found",
+    "selectOption": "Select an option...",
+    "notAvailable": "Not available",
+    "copyToClipboard": "Copy to clipboard"
   },
   "errors": {
     "loadDirectory": "Error loading directory: {{error}}",
@@ -943,21 +1081,32 @@
     "microphoneSilentTitle": "Microphone Is Silent",
     "microphoneSilent": "Your microphone sent only silence. Check that it isn't muted, or choose a different microphone in Settings.",
     "recordingFailedTitle": "Failed to Start Recording",
-    "modelLoadFailed": "Handy couldn't load this model. Try again or choose a different one.",
+    "modelLoadFailed": "GodSpeak couldn't load this model. Try again or choose a different one.",
     "modelLoadFailedTitle": "Failed to Load Model",
-    "noModelSelected": "Download or select a model in Settings > Models.",
+    "noModelSelected": "Download or select a model in Settings > Dictation.",
     "noModelSelectedTitle": "No Model Selected",
     "modelDownloadFailed": "Download failed",
     "pasteFailedTitle": "Failed to Paste Text",
     "pasteFailed": "Text could not be pasted into the active application.",
     "pasteBlockedElevatedTitle": "Can't Paste into Admin Apps",
-    "pasteBlockedElevated": "The active application is running as administrator, so Handy can't paste into it. You can copy the transcript from History.",
+    "pasteBlockedElevated": "The active application is running as administrator, so GodSpeak can't paste into it. You can copy the transcript from History.",
     "postProcessFailedTitle": "Pasted Without Post-Processing",
     "postProcessFailed": "Post Process didn't finish, so the transcript was pasted as is.",
     "filePostProcessFailedTitle": "Transcribed Without Post-Processing",
     "filePostProcessFailed": "Post Process didn't finish, so the transcript was saved as is.",
     "fileTranscriptionFailedTitle": "File Transcription Failed",
-    "transcriptionFailedTitle": "Transcription Failed"
+    "transcriptionFailedTitle": "Transcription Failed",
+    "cloud": {
+      "providerNotFound": "Cloud transcription provider not found: {{arg0}}",
+      "missingKey": "The API key for {{arg0}} is missing.",
+      "missingModel": "The model for {{arg0}} is missing.",
+      "noProvider": "No provider selected.",
+      "testOk": "{{arg0}} responded (model {{arg1}}).",
+      "testReply": "{{arg0}} responded: {{arg1}}",
+      "noText": "{{arg0}} returned no text."
+    },
+    "copiedNoFieldTitle": "Copied (No Text Field)",
+    "copiedNoField": "No text field was in focus, so the text was copied. Just paste it (Ctrl+V) wherever you like."
   },
   "notices": {
     "errorOne": "{{n}} error",
@@ -968,11 +1117,11 @@
   },
   "appLanguage": {
     "title": "Application Language",
-    "description": "Change the language of the Handy interface"
+    "description": "Change the language of the GodSpeak interface"
   },
   "theme": {
     "title": "Application Theme",
-    "description": "Choose whether Handy follows your system theme or stays light or dark",
+    "description": "Choose whether GodSpeak follows your system theme or stays light or dark",
     "options": {
       "system": "System",
       "light": "Light",
@@ -981,8 +1130,9 @@
   },
   "overlay": {
     "transcribing": "Transcribing...",
-    "processing": "Processing...",
-    "loadingModel": "Loading model..."
+    "processing": "Refining in the cloud...",
+    "loadingModel": "Loading model...",
+    "cancel": "Cancel"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} may be blocking 1 shortcut",
@@ -994,5 +1144,49 @@
     "learnMore": "How to fix",
     "recorderBlocked": "Can't record shortcuts right now — macOS Secure Input is blocking key events. Resolve the Secure Input warning first.",
     "dismiss": "Dismiss"
+  },
+  "help": {
+    "open": "Explain this option",
+    "title": "About this option",
+    "gotIt": "Got it"
+  },
+  "titleBar": {
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore",
+    "close": "Close"
+  },
+  "modelDescriptionFromHfCache": "From Hugging Face cache: {{repo}}",
+  "modelDescriptions": {
+    "Best all-around choice for English dictation": "Best all-around choice for English dictation",
+    "Fast and accurate transcription in many European languages": "Fast and accurate transcription in many European languages",
+    "Tiny, fast, and runs well on any hardware": "Tiny, fast, and runs well on any hardware",
+    "Consistently strong in many languages, best for Greek and Polish": "Consistently strong in many languages, best for Greek and Polish",
+    "Broadest language support, but may run a bit slow": "Broadest language support, but may run a bit slow",
+    "Multilingual, very accurate in Italian and Spanish. Best on Apple Silicon or discrete GPUs": "Multilingual, very accurate in Italian and Spanish. Best on Apple Silicon or discrete GPUs",
+    "Best accuracy across 25 European languages": "Best accuracy across 25 European languages",
+    "Fast and accurate, great overall multilingual pick": "Fast and accurate, great overall multilingual pick",
+    "Excellent English only model, runs on any hardware": "Excellent English only model, runs on any hardware",
+    "Best for Chinese, Cantonese, and Asian languages with English": "Best for Chinese, Cantonese, and Asian languages with English",
+    "Best for Japanese, good at Thai, Indonesian, Malay": "Best for Japanese, good at Thai, Indonesian, Malay",
+    "Most accurate small model for European languages": "Most accurate small model for European languages",
+    "Very accurate English. Slow without a GPU.": "Very accurate English. Slow without a GPU.",
+    "Best for Arabic and Arabic/English speakers": "Best for Arabic and Arabic/English speakers",
+    "Good for Mandarin, English, Japanese": "Good for Mandarin, English, Japanese",
+    "Russian only.": "Russian only.",
+    "Best for Russian dictation. English may be unreliable.": "Best for Russian dictation. English may be unreliable.",
+    "Extremely fast English transcription, best on GPU": "Extremely fast English transcription, best on GPU",
+    "Accurate with translation support. Best with GPU": "Accurate with translation support. Best with GPU",
+    "For clinicians dictating notes. Poor on general speech": "For clinicians dictating notes. Poor on general speech",
+    "Tiny English model, virtually instant even on CPU": "Tiny English model, virtually instant even on CPU",
+    "For overlapping speakers in meetings, not for solo dictation": "For overlapping speakers in meetings, not for solo dictation",
+    "Top accuracy across languages. Best on Apple Silicon or a GPU": "Top accuracy across languages. Best on Apple Silicon or a GPU",
+    "Instant Mandarin, Japanese, Korean on any machine. Weak Cantonese": "Instant Mandarin, Japanese, Korean on any machine. Weak Cantonese",
+    "Accurate with translation support. Best on Apple Silicon or a GPU.": "Accurate with translation support. Best on Apple Silicon or a GPU.",
+    "Wide language support in a relatively small model.": "Wide language support in a relatively small model.",
+    "Accurate in many languages. Slow without a GPU": "Accurate in many languages. Slow without a GPU",
+    "Taiwan Mandarin with English mixed in. Traditional script, no punctuation": "Taiwan Mandarin with English mixed in. Traditional script, no punctuation",
+    "Most languages at usable accuracy. Best on Apple Silicon or a GPU.": "Most languages at usable accuracy. Best on Apple Silicon or a GPU.",
+    "Shared spoken-language detector for multilingual transcription models": "Shared spoken-language detector for multilingual transcription models"
   }
 }

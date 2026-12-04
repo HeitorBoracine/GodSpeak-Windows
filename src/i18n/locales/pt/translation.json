@@ -18,14 +18,18 @@
     "advanced": "Avançado",
     "postProcessing": "Pós-Processamento",
     "history": "Histórico",
-    "debug": "Depuração",
-    "about": "Sobre"
+    "debug": "Diagnóstico",
+    "about": "Sobre",
+    "cloud": "IA e nuvem",
+    "text": "Texto",
+    "dictation": "Ditado",
+    "shortcut": "Atalho"
   },
   "onboarding": {
     "customModelDescription": "Não suportado oficialmente",
     "migration": {
       "title": "Seus modelos precisam de uma atualização",
-      "description": "O Handy agora usa um tipo de modelo mais recente. Baixe a nova versão para continuar transcrevendo. As versões antigas serão removidas.",
+      "description": "O GodSpeak agora usa um tipo de modelo mais recente. Baixe a nova versão para continuar transcrevendo. As versões antigas serão removidas.",
       "replaces": "Substitui {{name}}",
       "oldFormat": "Formato antigo",
       "failed": "Falha no download",
@@ -62,11 +66,11 @@
     "permissions": {
       "microphone": {
         "name": "Microfone",
-        "why": "Para o Handy poder ouvir você. O áudio vira texto neste computador e nunca é enviado."
+        "why": "Para o GodSpeak poder ouvir você. O áudio vira texto neste computador e nunca é enviado."
       },
       "accessibility": {
         "name": "Acessibilidade",
-        "why": "Para o seu atalho funcionar em todos os apps e o Handy digitar o texto onde está o cursor."
+        "why": "Para o seu atalho funcionar em todos os apps e o GodSpeak digitar o texto onde está o cursor."
       },
       "errors": {
         "checkFailed": "Erro ao verificar permissões. Por favor, tente novamente.",
@@ -80,12 +84,12 @@
       "openSettings": "Abrir ajustes",
       "allowed": "Permitido",
       "waiting": "Aguardando",
-      "turnOnMac": "Ative o Handy em Ajustes do Sistema e depois volte aqui.",
+      "turnOnMac": "Ative o GodSpeak em Ajustes do Sistema e depois volte aqui.",
       "turnOnWindows": "Ative o acesso ao microfone em Configurações do Windows e depois volte aqui.",
       "hintBoth": "Permita as duas para continuar",
       "hintMicrophone": "Permita o microfone para continuar",
       "welcomeBack": "Bem-vindo de volta. Retomando de onde você parou.",
-      "relaunch": "O atalho não responde depois disso? <relaunch>Reinicie o Handy</relaunch> e você volta direto para cá."
+      "relaunch": "O atalho não responde depois disso? <relaunch>Reinicie o GodSpeak</relaunch> e você volta direto para cá."
     },
     "shell": {
       "back": "Voltar",
@@ -96,11 +100,11 @@
       "title": "Fale em vez de digitar, em qualquer app",
       "subtitle": "Escolha os idiomas em que você vai ditar",
       "languagesLabel": "Idiomas",
-      "noMatch": "Nenhum idioma corresponde a “{{query}}”. Os modelos do Handy cobrem cerca de 100 idiomas; há mais nos ajustes.",
+      "noMatch": "Nenhum idioma corresponde a “{{query}}”. Os modelos do GodSpeak cobrem cerca de 100 idiomas; há mais nos ajustes.",
       "appLanguage": "Idioma do app",
       "menusIn": "Menus em <b>{{language}}</b>",
       "chinese": {
-        "question": "Você fala {{languages}}. Quais caracteres o Handy deve escrever?",
+        "question": "Você fala {{languages}}. Quais caracteres o GodSpeak deve escrever?",
         "label": "Caracteres chineses",
         "zh-Hans": "Simplificado",
         "zh-Hant": "Taiwan",
@@ -170,7 +174,7 @@
     },
     "try": {
       "title": "Experimente!",
-      "subtitle": "O Handy está no canto para guiar você",
+      "subtitle": "O GodSpeak está no canto para guiar você",
       "noteLabel": "Nota",
       "placeholder": "Nova nota",
       "hold": "Mantenha <keys/> pressionado e fale.",
@@ -198,14 +202,14 @@
     },
     "done": {
       "title": "Tudo pronto",
-      "subMac": "O Handy agora está na barra de menus. Mantenha pressionado ou toque em <keys/> em qualquer app para falar.",
-      "subTray": "O Handy agora está na bandeja do sistema. Mantenha pressionado ou toque em <keys/> em qualquer app para falar.",
+      "subMac": "O GodSpeak agora está na barra de menus. Mantenha pressionado ou toque em <keys/> em qualquer app para falar.",
+      "subTray": "O GodSpeak agora está na bandeja do sistema. Mantenha pressionado ou toque em <keys/> em qualquer app para falar.",
       "hint": "Você pode alterar isso depois nos Ajustes",
       "highFiveLabel": "Toca aqui",
-      "atLogin": "Abrir o Handy quando eu entrar",
+      "atLogin": "Abrir o GodSpeak quando eu entrar",
       "finish": "Concluído",
       "panel": {
-        "name": "Handy",
+        "name": "GodSpeak",
         "ready": "Pronto",
         "languages": "Idiomas",
         "model": "Modelo de fala",
@@ -330,7 +334,7 @@
     "general": {
       "title": "Geral",
       "shortcut": {
-        "title": "Atalhos do Handy",
+        "title": "Atalhos do GodSpeak",
         "description": "Configure atalhos de teclado para iniciar a gravação de voz para texto",
         "loading": "Carregando atalhos...",
         "none": "Nenhum atalho configurado",
@@ -338,7 +342,7 @@
         "pressKeys": "Pressione as teclas...",
         "bindings": {
           "transcribe": {
-            "name": "Atalho de Transcrição",
+            "name": "Atalho de ditado",
             "description": "O atalho de teclado para gravar e transcrever sua voz."
           },
           "cancel": {
@@ -346,8 +350,8 @@
             "description": "O atalho de teclado para cancelar a gravação atual."
           },
           "transcribe_with_post_process": {
-            "name": "Tecla de Pós-Processamento",
-            "description": "Opcional: Uma tecla de atalho dedicada que sempre aplica pós-processamento com IA à sua transcrição."
+            "name": "Atalho de ditado com limpeza",
+            "description": "Opcional: um atalho só para ditar sempre com a limpeza com IA, mesmo que a limpeza esteja desligada nos outros ditados."
           }
         },
         "errors": {
@@ -372,7 +376,7 @@
       },
       "preferredLanguages": {
         "title": "Idiomas preferidos",
-        "description": "Os idiomas que você fala. O Handy os usa para recomendar modelos.",
+        "description": "Os idiomas que você fala. O GodSpeak os usa para recomendar modelos.",
         "noMatch": "Nenhum idioma corresponde a “{{query}}”",
         "weak": "Nenhum modelo reconhece bem {{languages}} ainda."
       },
@@ -399,17 +403,17 @@
         "fits": "Para os seus idiomas",
         "untested": "Não testados"
       },
-      "untestedNote": "Não testados com o Handy. Podem ser mais lentos ou cometer mais erros.",
+      "untestedNote": "Não testados com o GodSpeak. Podem ser mais lentos ou cometer mais erros.",
       "untestedHidden_one": "Mais {{count}} modelo não é otimizado para ditado. Busque para encontrá-lo.",
       "untestedHidden_other": "Mais {{count}} modelos não são otimizados para ditado. Busque para encontrar um.",
-      "emptyYours": "Nenhum modelo ainda. Escolha um abaixo: ele é baixado e o Handy passa a usá-lo.",
+      "emptyYours": "Nenhum modelo ainda. Escolha um abaixo: ele é baixado e o GodSpeak passa a usá-lo.",
       "showMore": "Mostrar mais {{count}}",
       "showFewer": "Mostrar menos",
       "download": "Baixar e usar",
       "downloadingThenUse": "{{percent}}% de {{total}}, depois troca",
       "loading": "Carregando…",
       "deleteAsk": "Excluir {{name}}? Libera {{size}}.",
-      "deleteAskActive": "Excluir {{name}}? O Handy não poderá transcrever até você escolher outro.",
+      "deleteAskActive": "Excluir {{name}}? O GodSpeak não poderá transcrever até você escolher outro.",
       "cancel": "Cancelar",
       "deleteModel": "Excluir {{name}}",
       "cancelDownload": "Parar o download de {{name}}",
@@ -423,21 +427,21 @@
         "marks": "? ainda não foi medido. — não entende esse idioma."
       },
       "retiredNotice": {
-        "title": "Os modelos antigos não funcionam mais com o Handy",
+        "title": "Os modelos antigos não funcionam mais com o GodSpeak",
         "description": "Eles estão ocupando {{size}} no seu computador.",
         "delete": "Excluir modelos",
         "deleteFailed": "Não foi possível excluir alguns modelos antigos. Verifique o log para mais detalhes."
       },
       "rescan": {
         "label": "Reescanear",
-        "tooltip": "Reescaneia em busca de modelos adicionados à pasta de modelos ou ao cache do Hugging Face fora do Handy"
+        "tooltip": "Reescaneia em busca de modelos adicionados à pasta de modelos ou ao cache do Hugging Face fora do GodSpeak"
       }
     },
     "languages": {
-      "title": "Idiomas"
+      "title": "Idioma da fala"
     },
     "sound": {
-      "title": "Som",
+      "title": "Gravação e áudio",
       "microphone": {
         "title": "Microfone",
         "description": "Selecione seu dispositivo de microfone preferido",
@@ -451,19 +455,21 @@
         "channel": "Canal {{n}}"
       },
       "audioFeedback": {
-        "label": "Feedback de Áudio",
+        "label": "Som de início e fim",
         "description": "Reproduzir som quando a gravação iniciar e parar"
       },
       "outputDevice": {
-        "title": "Dispositivo de Saída",
+        "title": "Dispositivo de saída dos sons",
         "description": "Selecione seu dispositivo de saída de áudio preferido para sons de feedback",
         "placeholder": "Selecionar dispositivo de saída...",
         "loading": "Carregando..."
       },
       "volume": {
-        "title": "Volume",
+        "title": "Volume dos sons",
         "description": "Ajustar o volume dos sons de feedback de áudio"
-      }
+      },
+      "previewTheme": "Ouvir o tema de som (toca o de início e depois o de fim)",
+      "defaultDevice": "Padrão"
     },
     "advanced": {
       "groups": {
@@ -500,11 +506,11 @@
       },
       "autostart": {
         "label": "Iniciar na Inicialização",
-        "description": "Iniciar automaticamente o Handy quando você fizer login no seu computador."
+        "description": "Iniciar automaticamente o GodSpeak quando você fizer login no seu computador."
       },
       "showTrayIcon": {
         "label": "Mostrar ícone na bandeja",
-        "description": "Exibir o ícone do Handy na bandeja do sistema."
+        "description": "Exibir o ícone do GodSpeak na bandeja do sistema."
       },
       "overlay": {
         "style": {
@@ -569,7 +575,7 @@
         "description": "Traduzir automaticamente fala de outros idiomas para inglês durante a transcrição."
       },
       "modelUnload": {
-        "title": "Descarregar Modelo",
+        "title": "Tirar o modelo da memória",
         "description": "Liberar automaticamente memória GPU/CPU quando o modelo não for usado pelo tempo especificado",
         "options": {
           "never": "Nunca",
@@ -583,7 +589,7 @@
         }
       },
       "customWords": {
-        "title": "Palavras Personalizadas",
+        "title": "Palavras incomuns",
         "description": "Ajude os modelos compatíveis a reconhecer nomes e termos especializados. A correção aproximada está atualmente limitada a palavras que usam letras de A–Z e números.",
         "placeholder": "Adicionar uma palavra",
         "add": "Adicionar",
@@ -591,7 +597,7 @@
         "duplicate": "\"{{word}}\" já existe"
       },
       "voiceActivityDetection": {
-        "title": "Detecção de atividade de voz",
+        "title": "Filtrar silêncio",
         "description": "Filtra o silêncio das gravações. Modelos com suporte a streaming usam uma cauda de VAD mais longa; desativar o VAD grava o áudio bruto."
       },
       "longFormChunking": {
@@ -613,7 +619,7 @@
         }
       },
       "fillerWordRemoval": {
-        "title": "Remover palavras de preenchimento",
+        "title": "Remover hesitações",
         "description": "Remove hesitações comuns das transcrições. Desative para mantê-las."
       },
       "chineseScript": {
@@ -688,6 +694,19 @@
         "cancel": "Cancelar",
         "selectToEdit": "Selecione um prompt acima para visualizar e editar seus detalhes.",
         "createFirst": "Clique em 'Criar Novo Prompt' acima para criar seu primeiro prompt de pós-processamento."
+      },
+      "test": "Testar limpeza",
+      "apps": {
+        "title": "Em quais apps limpar",
+        "description": "Escolha em quais programas a limpeza com IA roda. O programa é o que estava em primeiro plano quando você começou a ditar.\n\nTodos os programas: a limpeza vale em qualquer lugar.\n\nSó nos listados: a limpeza só roda quando o texto vai para um programa da lista.\n\nTodos, menos os listados: a limpeza roda em todo lugar, exceto nos programas da lista.\n\nEnquanto a IA trabalha, aperte o atalho do ditado de novo para pular a limpeza e receber a transcrição sem limpar na hora.",
+        "all": "Todos os apps",
+        "only": "Só nos marcados",
+        "except": "Todos, menos os marcados",
+        "none": "Nenhum programa na lista ainda.",
+        "remove": "Remover",
+        "pick": "Programas abertos...",
+        "manual": "ou digite o nome do .exe",
+        "add": "Adicionar"
       }
     },
     "history": {
@@ -716,10 +735,27 @@
       "showMore": "Mostrar mais",
       "showLess": "Mostrar menos",
       "dropTitle": "Solte para transcrever",
-      "dropDescription": "Ele aparecerá no histórico."
+      "dropDescription": "Ele aparecerá no histórico.",
+      "search": "Buscar no histórico",
+      "retryCurrent": "Usar a configuração atual",
+      "retryLocal": "Neste computador",
+      "retryCloud": "Na nuvem",
+      "correction": {
+        "button": "Criar correção a partir deste texto",
+        "title": "Criar correção",
+        "description": "Edite o texto do jeito que ele deveria ter saído. O GodSpeak transforma cada mudança em uma correção exata, aplicada nos próximos ditados.",
+        "textLabel": "Texto corrigido",
+        "rulesTitle": "Correções que serão adicionadas",
+        "noChanges": "Mude algo no texto acima para criar uma correção.",
+        "cancel": "Cancelar",
+        "save_one": "Adicionar {{count}} correção",
+        "save_other": "Adicionar {{count}} correções",
+        "saveEmpty": "Adicionar correção"
+      },
+      "keeping": "Guardar ditados"
     },
     "debug": {
-      "title": "Depuração",
+      "title": "Diagnóstico",
       "logDirectory": {
         "title": "Diretório de Logs",
         "description": "Local onde os arquivos de log são armazenados"
@@ -741,7 +777,7 @@
       },
       "updateChecks": {
         "label": "Verificar Atualizações",
-        "description": "Verificar automaticamente novas versões do Handy",
+        "description": "Verificar automaticamente novas versões do GodSpeak",
         "lockedDescription": "Desativado pela configuração do sistema (HANDY_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -782,12 +818,12 @@
         "description": "Sensibilidade para correções de palavras personalizadas"
       },
       "historyLimit": {
-        "title": "Limite de Histórico",
+        "title": "Quantos ditados guardar",
         "description": "Número máximo de entradas de histórico a manter",
         "entries": "entradas"
       },
       "recordingRetention": {
-        "title": "Excluir Gravações Automaticamente",
+        "title": "Guardar o áudio de cada ditado",
         "description": "Excluir automaticamente gravações antigas para economizar espaço",
         "never": "Nunca",
         "preserveLimit": "Manter as últimas {{count}}",
@@ -805,11 +841,11 @@
         "description": "Microfone a usar quando a tampa do laptop está fechada"
       },
       "postProcessingToggle": {
-        "label": "Pós-Processamento",
-        "description": "Habilitar refinamento de texto com IA após a transcrição"
+        "label": "Refinar a transcrição",
+        "description": "Depois de transcrever, uma IA remove hesitações e corrige a pontuação e a escrita, seguindo as instruções da limpeza. Precisa de uma conta de IA (provedor, chave e modelo). Sem a chave, o texto sai sem refinar."
       },
       "muteWhileRecording": {
-        "label": "Silenciar Durante Gravação",
+        "label": "Silenciar o som ao gravar",
         "description": "Silenciar áudio do sistema durante a gravação"
       },
       "appendTrailingSpace": {
@@ -847,7 +883,7 @@
       },
       "keyboardDiagnostic": {
         "title": "Diagnóstico do teclado",
-        "description": "Verifica se os eventos de teclado chegam ao Handy. Apenas a contagem de eventos é registrada — nunca quais teclas você pressiona.",
+        "description": "Verifica se os eventos de teclado chegam ao GodSpeak. Apenas a contagem de eventos é registrada — nunca quais teclas você pressiona.",
         "run": "Executar diagnóstico de 10 s",
         "running": "Ouvindo… pressione seu atalho algumas vezes (ex.: Option+Space)",
         "secureInputLabel": "Secure Input",
@@ -861,7 +897,7 @@
         "mouse": "Mouse",
         "verdictBlocked": "O Secure Input está bloqueando os eventos de tecla — atalhos que incluem uma tecla normal não funcionam até que isso seja resolvido.",
         "verdictSuspicious": "Chegaram eventos de modificadores, mas nenhum evento de tecla — algo está suprimindo as teclas mesmo com o Secure Input indicando desativado. Por favor, relate isso no GitHub.",
-        "verdictOk": "Os eventos de tecla estão chegando normalmente ao Handy.",
+        "verdictOk": "Os eventos de tecla estão chegando normalmente ao GodSpeak.",
         "verdictNoEvents": "Nenhum evento capturado — você pressionou alguma tecla durante o teste?",
         "failed": "Falha no diagnóstico: {{error}}"
       }
@@ -870,15 +906,15 @@
       "title": "Sobre",
       "version": {
         "title": "Versão",
-        "description": "Versão atual do Handy"
+        "description": "Versão atual do GodSpeak"
       },
       "whatsNewUpdates": {
         "label": "Mostrar novidades",
-        "description": "Mostrar notas de versão após atualizações do Handy"
+        "description": "Mostrar notas de versão após atualizações do GodSpeak"
       },
       "appDataDirectory": {
         "title": "Diretório de Dados do App",
-        "description": "Local onde o Handy armazena seus dados"
+        "description": "Local onde o GodSpeak armazena seus dados"
       },
       "sourceCode": {
         "title": "Código Fonte",
@@ -887,7 +923,7 @@
       },
       "supportDevelopment": {
         "title": "Apoiar o Desenvolvimento",
-        "description": "Ajude-nos a continuar construindo o Handy",
+        "description": "Ajude-nos a continuar construindo o GodSpeak",
         "button": "Doar"
       },
       "acknowledgments": {
@@ -895,8 +931,107 @@
         "ggml": {
           "title": "ggml",
           "description": "Inferência de alto desempenho do modelo de reconhecimento automático de fala Whisper da OpenAI",
-          "details": "O Handy usa ggml para processamento rápido e local de fala para texto. Agradecemos ao incrível trabalho de Georgi Gerganov e colaboradores."
+          "details": "O GodSpeak usa ggml para processamento rápido e local de fala para texto. Agradecemos ao incrível trabalho de Georgi Gerganov e colaboradores."
         }
+      }
+    },
+    "cloud": {
+      "engine": {
+        "title": "Motor de voz",
+        "label": "Transcrever com",
+        "description": "Onde a sua fala vira texto.\n\nNeste computador: um modelo de voz baixado no PC. O áudio nunca sai dele e funciona sem internet.\n\nNuvem: o áudio é enviado para a API do provedor que você configurar abaixo (por exemplo, Groq ou OpenAI). Costuma ser mais rápido e preciso, mas precisa de internet e usa a cota da sua conta.",
+        "local": "Neste computador",
+        "cloud": "Nuvem (API)"
+      },
+      "account": {
+        "title": "Conta da transcrição",
+        "description": "Usada quando o motor de voz (na aba Ditado) é a Nuvem. Pode ser uma conta diferente da usada na limpeza com IA.",
+        "provider": "Provedor",
+        "providerDescription": "Qualquer serviço que siga a API de transcrição de áudio da OpenAI. O Groq tem plano gratuito; escolha Personalizado para outro serviço ou um servidor seu.",
+        "baseUrl": "Endereço da API",
+        "baseUrlDescription": "O endereço base da API, sem a parte final do caminho (sem /audio/transcriptions).",
+        "apiKey": "Chave de API",
+        "apiKeyDescription": "A chave secreta da sua conta. Fica guardada só neste computador. A mesma chave deste provedor vale na limpeza com IA, se você escolher o mesmo provedor lá.",
+        "model": "Modelo de transcrição",
+        "modelDescription": "Nome do modelo de voz que a API vai usar (por exemplo, whisper-large-v3-turbo no Groq). Use \"Atualizar lista de modelos\" para ver o que a sua conta oferece."
+      },
+      "refreshModels": "Atualizar lista de modelos",
+      "loadingModels": "Carregando...",
+      "noModels": "A API não listou nenhum modelo.",
+      "test": "Testar transcrição na nuvem",
+      "testing": "Testando...",
+      "cleanup": {
+        "title": "Limpeza com IA",
+        "instructions": "Instruções da limpeza",
+        "sameAccount": {
+          "title": "Usar a mesma conta da transcrição",
+          "description": "Ligado: a limpeza usa o mesmo provedor e a mesma chave de API da transcrição na nuvem (como no Android). Desligado: você escolhe outro provedor e outra chave só para a limpeza."
+        }
+      },
+      "testAccount": "Testar conta da transcrição"
+    },
+    "text": {
+      "title": "Ajustes do texto",
+      "numbers": {
+        "title": "Números como dígitos",
+        "description": "Escreve números falados como dígitos, em inglês e em português: \"twenty five\" vira 25, \"vinte e cinco\" vira 25, \"três vírgula cinco\" vira 3,5 e \"dez por cento\" vira 10%.\n\nUm \"um\", \"uma\" ou \"one\" sozinho continua como texto, porque quase sempre é artigo ou pronome. Funciona com qualquer motor (neste computador ou na nuvem)."
+      },
+      "replacements": {
+        "title": "Correções exatas",
+        "description": "Uma regra por linha, no formato: o que ele escreve -> o que você quis dizer.\n\nExemplo: cloud code -> Claude Code\n\nA troca vale para palavras ou frases inteiras, sem diferenciar maiúsculas de minúsculas. Roda com qualquer motor e depois da correção aproximada das palavras personalizadas. As suas regras têm a última palavra.",
+        "placeholder": "cloud code -> Claude Code"
+      },
+      "cleanup": {
+        "title": "Limpeza automática"
+      },
+      "dictionary": {
+        "title": "Dicionário"
+      },
+      "insertion": {
+        "title": "Inserção do texto"
+      },
+      "fuzzy": {
+        "title": "Corrigir palavras parecidas com as da lista",
+        "description": "Troca, no texto, palavras que se parecem com uma das \"Palavras incomuns\" pela grafia que você escreveu na lista. Por exemplo, \"cloud code\" vira \"Claude Code\" se \"Claude Code\" estiver na lista.\n\nFunciona com qualquer motor, inclusive o deste computador, e sem internet.",
+        "sensitivity": {
+          "title": "Sensibilidade",
+          "description": "Quão parecida a palavra precisa ser para ser trocada.\n\nConservador: só troca quando é quase igual.\n\nEquilibrado (o padrão): pega casos como \"cloud code\" → \"Claude Code\".\n\nAgressivo: troca mais coisas, mas pode mexer numa palavra que estava certa.",
+          "conservative": "Conservador",
+          "balanced": "Equilibrado",
+          "aggressive": "Agressivo"
+        }
+      },
+      "learn": {
+        "title": "Aprender com as minhas correções",
+        "description": "Depois de ditar, se você corrigir um nome ou termo no próprio texto, o GodSpeak adiciona a correção ao dicionário e avisa com uma mensagem.\n\nEle só aprende trocas pequenas de nomes e termos (palavras com letra maiúscula ou número) e nunca em campos de senha. Funciona nos programas que expõem o texto à acessibilidade do Windows (Bloco de Notas, Word, a maioria dos apps nativos); em alguns navegadores e apps Electron pode não funcionar.\n\nPara desfazer algo que ele aprendeu, apague a regra na caixa de correções."
+      },
+      "copyNoField": {
+        "title": "Copiar quando não houver campo de texto",
+        "description": "Se nenhum campo de texto estiver em foco quando o ditado terminar (por exemplo, você está na área de trabalho ou numa lista de arquivos), o texto fica copiado na área de transferência em vez de ser colado no vazio. É só dar Ctrl+V onde quiser.\n\nSó age quando há certeza de que não há onde digitar; na dúvida, o texto é colado normalmente."
+      }
+    },
+    "dictation": {
+      "engine": {
+        "title": "Motor de voz"
+      },
+      "tail": {
+        "title": "Gravar um pouco depois de soltar",
+        "description": "Continua gravando por este tempo depois que você solta o atalho, para não cortar a última sílaba de quem solta um instante antes de terminar de falar. Com 0, a gravação para na hora."
+      },
+      "model": {
+        "title": "Modelos de voz",
+        "description": "O modelo que transcreve a sua voz neste computador. Abra a lista para ver, baixar, filtrar e trocar de modelo.",
+        "none": "Nenhum modelo escolhido",
+        "choose": "Toque para ver, baixar e trocar de modelo",
+        "hide": "Toque para fechar a lista"
+      }
+    },
+    "shortcut": {
+      "use": {
+        "title": "Uso do atalho"
+      },
+      "window": {
+        "title": "Janela de gravação"
       }
     }
   },
@@ -916,7 +1051,7 @@
     "portableUpdateBrowseButton": "Abrir GitHub Releases"
   },
   "whatsNew": {
-    "title": "Novidades no Handy v{{version}}"
+    "title": "Novidades no GodSpeak v{{version}}"
   },
   "common": {
     "playbackPosition": "Posição de reprodução",
@@ -927,7 +1062,10 @@
     "open": "Abrir",
     "copy": "Copiar",
     "clear": "Limpar",
-    "noOptionsFound": "Nenhuma opção encontrada"
+    "noOptionsFound": "Nenhuma opção encontrada",
+    "selectOption": "Selecione uma opção...",
+    "notAvailable": "Não disponível",
+    "copyToClipboard": "Copiar para a área de transferência"
   },
   "errors": {
     "loadDirectory": "Erro ao carregar diretório: {{error}}",
@@ -943,21 +1081,32 @@
     "microphoneSilentTitle": "O microfone está mudo",
     "microphoneSilent": "Seu microfone enviou apenas silêncio. Verifique se ele não está silenciado ou escolha outro microfone em Configurações.",
     "recordingFailedTitle": "Falha ao iniciar a gravação",
-    "modelLoadFailed": "O Handy não conseguiu carregar este modelo. Tente novamente ou escolha outro.",
+    "modelLoadFailed": "O GodSpeak não conseguiu carregar este modelo. Tente novamente ou escolha outro.",
     "modelLoadFailedTitle": "Falha ao carregar o modelo",
-    "noModelSelected": "Baixe ou escolha um modelo em Configurações > Modelos.",
+    "noModelSelected": "Baixe ou escolha um modelo em Configurações > Ditado.",
     "noModelSelectedTitle": "Nenhum modelo selecionado",
     "modelDownloadFailed": "Falha no download",
     "pasteFailedTitle": "Falha ao colar o texto",
     "pasteFailed": "Não foi possível colar o texto no aplicativo ativo.",
     "pasteBlockedElevatedTitle": "Colagem bloqueada por app admin",
-    "pasteBlockedElevated": "O aplicativo ativo está sendo executado como administrador, então o Handy não consegue colar nele. Você pode copiar a transcrição do Histórico.",
+    "pasteBlockedElevated": "O aplicativo ativo está sendo executado como administrador, então o GodSpeak não consegue colar nele. Você pode copiar a transcrição do Histórico.",
     "postProcessFailedTitle": "Colado sem pós-processamento",
     "postProcessFailed": "O pós-processamento não terminou, então a transcrição foi colada como está.",
     "filePostProcessFailedTitle": "Transcrito sem pós-processamento",
     "filePostProcessFailed": "O pós-processamento não terminou, então a transcrição foi salva como está.",
     "fileTranscriptionFailedTitle": "Falha na transcrição do arquivo",
-    "transcriptionFailedTitle": "Falha na transcrição"
+    "transcriptionFailedTitle": "Falha na transcrição",
+    "cloud": {
+      "providerNotFound": "Provedor da transcrição na nuvem não encontrado: {{arg0}}",
+      "missingKey": "Falta a chave de API de {{arg0}}.",
+      "missingModel": "Falta o modelo de {{arg0}}.",
+      "noProvider": "Nenhum provedor escolhido.",
+      "testOk": "{{arg0}} respondeu (modelo {{arg1}}).",
+      "testReply": "{{arg0}} respondeu: {{arg1}}",
+      "noText": "{{arg0}} não devolveu texto."
+    },
+    "copiedNoFieldTitle": "Copiado (sem campo de texto)",
+    "copiedNoField": "Nenhum campo de texto estava em foco, então o texto foi copiado. É só colar (Ctrl+V) onde quiser."
   },
   "notices": {
     "errorOne": "{{n}} erro",
@@ -968,11 +1117,11 @@
   },
   "appLanguage": {
     "title": "Idioma da Aplicação",
-    "description": "Alterar o idioma da interface do Handy"
+    "description": "Alterar o idioma da interface do GodSpeak"
   },
   "theme": {
     "title": "Tema do aplicativo",
-    "description": "Escolha se o Handy segue o tema do sistema ou permanece claro ou escuro",
+    "description": "Escolha se o GodSpeak segue o tema do sistema ou permanece claro ou escuro",
     "options": {
       "system": "Sistema",
       "light": "Claro",
@@ -981,8 +1130,9 @@
   },
   "overlay": {
     "transcribing": "Transcrevendo...",
-    "processing": "Processando...",
-    "loadingModel": "Carregando modelo..."
+    "processing": "Refinando na nuvem...",
+    "loadingModel": "Carregando modelo...",
+    "cancel": "Cancelar"
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} pode estar bloqueando 1 atalho",
@@ -994,5 +1144,49 @@
     "learnMore": "Como resolver isso",
     "recorderBlocked": "Não é possível gravar atalhos agora — o Secure Input do macOS está bloqueando os eventos de tecla. Resolva primeiro o aviso do Secure Input.",
     "dismiss": "Dispensar"
-  }
+  },
+  "help": {
+    "open": "Explicar esta opção",
+    "title": "Sobre esta opção",
+    "gotIt": "Entendi"
+  },
+  "titleBar": {
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "restore": "Restaurar",
+    "close": "Fechar"
+  },
+  "modelDescriptions": {
+    "Best all-around choice for English dictation": "Melhor escolha geral para ditado em inglês",
+    "Fast and accurate transcription in many European languages": "Transcrição rápida e precisa em vários idiomas europeus",
+    "Tiny, fast, and runs well on any hardware": "Minúsculo, rápido e roda bem em qualquer computador",
+    "Consistently strong in many languages, best for Greek and Polish": "Consistentemente bom em vários idiomas, o melhor para grego e polonês",
+    "Broadest language support, but may run a bit slow": "O maior suporte a idiomas, mas pode ser um pouco lento",
+    "Multilingual, very accurate in Italian and Spanish. Best on Apple Silicon or discrete GPUs": "Multilíngue, muito preciso em italiano e espanhol. Melhor em Apple Silicon ou em placas de vídeo dedicadas",
+    "Best accuracy across 25 European languages": "Melhor precisão entre 25 idiomas europeus",
+    "Fast and accurate, great overall multilingual pick": "Rápido e preciso, ótima escolha multilíngue em geral",
+    "Excellent English only model, runs on any hardware": "Excelente modelo só para inglês, roda em qualquer computador",
+    "Best for Chinese, Cantonese, and Asian languages with English": "Melhor para chinês, cantonês e idiomas asiáticos misturados com inglês",
+    "Best for Japanese, good at Thai, Indonesian, Malay": "Melhor para japonês, bom em tailandês, indonésio e malaio",
+    "Most accurate small model for European languages": "O modelo pequeno mais preciso para idiomas europeus",
+    "Very accurate English. Slow without a GPU.": "Inglês muito preciso. Lento sem placa de vídeo.",
+    "Best for Arabic and Arabic/English speakers": "Melhor para árabe e para quem fala árabe e inglês",
+    "Good for Mandarin, English, Japanese": "Bom para mandarim, inglês e japonês",
+    "Russian only.": "Somente russo.",
+    "Best for Russian dictation. English may be unreliable.": "Melhor para ditado em russo. O inglês pode não ser confiável.",
+    "Extremely fast English transcription, best on GPU": "Transcrição em inglês extremamente rápida, melhor com placa de vídeo",
+    "Accurate with translation support. Best with GPU": "Preciso e com suporte a tradução. Melhor com placa de vídeo",
+    "For clinicians dictating notes. Poor on general speech": "Para profissionais de saúde ditando anotações. Fraco na fala em geral",
+    "Tiny English model, virtually instant even on CPU": "Modelo minúsculo para inglês, quase instantâneo até no processador",
+    "For overlapping speakers in meetings, not for solo dictation": "Para pessoas falando ao mesmo tempo em reuniões, não para ditado individual",
+    "Top accuracy across languages. Best on Apple Silicon or a GPU": "Máxima precisão entre idiomas. Melhor em Apple Silicon ou com placa de vídeo",
+    "Instant Mandarin, Japanese, Korean on any machine. Weak Cantonese": "Mandarim, japonês e coreano instantâneos em qualquer computador. Fraco em cantonês",
+    "Accurate with translation support. Best on Apple Silicon or a GPU.": "Preciso e com suporte a tradução. Melhor em Apple Silicon ou com placa de vídeo.",
+    "Wide language support in a relatively small model.": "Amplo suporte a idiomas em um modelo relativamente pequeno.",
+    "Accurate in many languages. Slow without a GPU": "Preciso em vários idiomas. Lento sem placa de vídeo",
+    "Taiwan Mandarin with English mixed in. Traditional script, no punctuation": "Mandarim de Taiwan com inglês misturado. Escrita tradicional, sem pontuação",
+    "Most languages at usable accuracy. Best on Apple Silicon or a GPU.": "A maioria dos idiomas com precisão utilizável. Melhor em Apple Silicon ou com placa de vídeo.",
+    "Shared spoken-language detector for multilingual transcription models": "Detector de idioma falado compartilhado pelos modelos de transcrição multilíngues"
+  },
+  "modelDescriptionFromHfCache": "Do cache do Hugging Face: {{repo}}"
 }

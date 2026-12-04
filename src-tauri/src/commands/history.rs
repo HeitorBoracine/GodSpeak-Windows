@@ -139,3 +139,20 @@ pub async fn update_recording_retention_period(
 
     Ok(())
 }
+
+/// GodSpeak: refaz a transcrição de uma entrada com o motor escolhido
+/// (`"local"` = neste computador, `"cloud"` = na nuvem, vazio = o das configurações).
+#[tauri::command]
+#[specta::specta]
+pub fn retry_history_entry_transcription_with_engine(
+    jobs: State<'_, Arc<TranscriptionJobManager>>,
+    id: i64,
+    engine: Option<String>,
+) {
+    let engine = match engine.as_deref() {
+        Some("local") => Some(crate::settings::TranscriptionEngine::Local),
+        Some("cloud") => Some(crate::settings::TranscriptionEngine::Cloud),
+        _ => None,
+    };
+    jobs.retry_with_engine(id, engine);
+}

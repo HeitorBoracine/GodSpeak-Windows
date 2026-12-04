@@ -261,6 +261,13 @@
   background-color: var(--scrollbar-thumb-hover);
 }
 
+/* O canto onde a barra de rolagem encontra a alça de redimensionar saía como um
+   quadrado branco nos campos de texto grandes. */
+::-webkit-scrollbar-corner,
+::-webkit-resizer {
+  background: transparent;
+}
+
 .logo-primary {
   fill: var(--color-wordmark);
 }

@@ -1015,6 +1015,31 @@ impl TranscriptionManager {
             });
         }
 
+        // GodSpeak: motor na nuvem. O áudio vai para a API e o texto passa pelos mesmos ajustes
+        // locais do texto do computador (palavras personalizadas, hesitações, correções, números).
+        {
+            let settings = get_settings(&self.app_handle);
+            if settings.transcription_engine == crate::settings::TranscriptionEngine::Cloud {
+                let raw = crate::cloud_stt::transcribe(&settings, &audio)?;
+                let text = post_process_transcription_text(
+                    raw,
+                    &settings,
+                    false,
+                    &OutputLanguageEvidence::Unknown,
+                    &[],
+                );
+                info!(
+                    "Cloud transcription completed in {:.2}s for {:.2}s of audio",
+                    started.elapsed().as_secs_f64(),
+                    audio_len as f64 / 16_000.0
+                );
+                return Ok(Transcription {
+                    text,
+                    language: None,
+                });
+            }
+        }
+
         let outcome = match live {
             Some(outcome) => outcome,
             None => self.decode_batch(audio)?,
@@ -1738,6 +1763,8 @@ fn post_process_transcription_text(
         );
 
         let text = normalize_transcription_output(&without_fillers);
+        // GodSpeak: números em dígitos e correções exatas do usuário.
+        let text = crate::text_fixes::apply(&text, settings);
         // Short, wordless clips often come back as just "." or "?".
         if text.chars().any(char::is_alphanumeric) {
             text

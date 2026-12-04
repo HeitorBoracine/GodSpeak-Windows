@@ -85,6 +85,24 @@ fn reasoning_disable_params(provider: &PostProcessProvider) -> ReasoningParams {
     }
 }
 
+/// Esforço de raciocínio mínimo ("low") para modelos gpt-oss, que não aceitam "none".
+fn reasoning_low_params(provider: &PostProcessProvider) -> ReasoningParams {
+    if provider.id == "openrouter" {
+        ReasoningParams {
+            reasoning: Some(ReasoningConfig {
+                effort: Some("low".to_string()),
+                exclude: Some(true),
+            }),
+            ..Default::default()
+        }
+    } else {
+        ReasoningParams {
+            reasoning_effort: Some("low".to_string()),
+            ..Default::default()
+        }
+    }
+}
+
 /// Endpoints (base_url|model) that rejected the reasoning-disable fields with a
 /// 4xx. Remembered for the lifetime of the process so every dictation after the
 /// first skips the doomed attempt and goes straight to a plain request.
@@ -117,6 +135,9 @@ struct ChatCompletionRequest {
     stream: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     response_format: Option<ResponseFormat>,
+    /// GodSpeak: 0 na limpeza de texto, para a resposta não variar (como no Android).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    temperature: Option<f32>,
     #[serde(flatten)]
     reasoning: ReasoningParams,
 }
@@ -483,7 +504,14 @@ pub async fn send_chat_completion_with_schema(
     });
 
     let key = endpoint_key(provider, model);
-    let reasoning = if disable_reasoning && !is_known_rejected(&key) {
+    let rejected = is_known_rejected(&key);
+    let reasoning = if rejected {
+        ReasoningParams::default()
+    } else if model.to_lowercase().contains("gpt-oss") {
+        // Modelos gpt-oss "pensam" antes de responder; para limpar texto isso só
+        // custa tempo, então pedimos o mínimo (como no Android).
+        reasoning_low_params(provider)
+    } else if disable_reasoning {
         reasoning_disable_params(provider)
     } else {
         ReasoningParams::default()
@@ -494,6 +522,7 @@ pub async fn send_chat_completion_with_schema(
         messages,
         stream: false,
         response_format,
+        temperature: if rejected { None } else { Some(0.0) },
         reasoning,
     };
 
@@ -515,7 +544,7 @@ pub async fn send_chat_completion_with_schema(
     // the endpoint rejecting those fields — retry once without them.
     if !status.is_success()
         && matches!(status.as_u16(), 400 | 422)
-        && !request_body.reasoning.is_empty()
+        && (!request_body.reasoning.is_empty() || request_body.temperature.is_some())
     {
         let error_text = response.text().await.unwrap_or_else(|e| {
             report_reqwest_error("Failed to read reasoning rejection response", &e)
@@ -526,6 +555,7 @@ pub async fn send_chat_completion_with_schema(
         );
 
         request_body.reasoning = ReasoningParams::default();
+        request_body.temperature = None;
         response = client
             .post(&url)
             .json(&request_body)
@@ -769,6 +799,7 @@ mod tests {
             }],
             stream: false,
             response_format: None,
+            temperature: None,
             reasoning,
         };
         serde_json::to_value(&request).unwrap()

@@ -88,6 +88,39 @@ const DEFAULT_AUDIO_DEVICE: AudioDevice = {
 const settingUpdaters: {
   [K in keyof Settings]?: (value: Settings[K]) => Promise<unknown>;
 } = {
+  // GodSpeak: nuvem, regras por programa, correções e números (um único comando genérico)
+  transcription_engine: (value) =>
+    commands.updateGodspeakSetting(
+      "transcription_engine",
+      JSON.stringify(value),
+    ),
+  cloud_stt_provider_id: (value) =>
+    commands.updateGodspeakSetting(
+      "cloud_stt_provider_id",
+      JSON.stringify(value),
+    ),
+  cloud_stt_models: (value) =>
+    commands.updateGodspeakSetting("cloud_stt_models", JSON.stringify(value)),
+  post_process_app_mode: (value) =>
+    commands.updateGodspeakSetting(
+      "post_process_app_mode",
+      JSON.stringify(value),
+    ),
+  post_process_apps: (value) =>
+    commands.updateGodspeakSetting("post_process_apps", JSON.stringify(value)),
+  text_replacements: (value) =>
+    commands.updateGodspeakSetting("text_replacements", JSON.stringify(value)),
+  numbers_to_digits: (value) =>
+    commands.updateGodspeakSetting("numbers_to_digits", JSON.stringify(value)),
+  copy_when_no_field: (value) =>
+    commands.updateGodspeakSetting("copy_when_no_field", JSON.stringify(value)),
+  learn_corrections: (value) =>
+    commands.updateGodspeakSetting("learn_corrections", JSON.stringify(value)),
+  post_process_same_account: (value) =>
+    commands.updateGodspeakSetting(
+      "post_process_same_account",
+      JSON.stringify(value),
+    ),
   always_on_microphone: (value) =>
     commands.updateMicrophoneMode(value as boolean),
   audio_feedback: (value) =>

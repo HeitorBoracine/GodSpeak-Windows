@@ -87,6 +87,17 @@ impl Jobs {
     }
 }
 
+/// GodSpeak: motor escolhido para refazer uma transcrição (vale uma vez, para aquela entrada).
+static ENGINE_OVERRIDE: std::sync::Mutex<
+    Option<std::collections::HashMap<i64, crate::settings::TranscriptionEngine>>,
+> = std::sync::Mutex::new(None);
+
+fn take_engine_override(entry_id: i64) -> Option<crate::settings::TranscriptionEngine> {
+    ENGINE_OVERRIDE
+        .lock()
+        .ok()
+        .and_then(|mut guard| guard.as_mut().and_then(|map| map.remove(&entry_id)))
+}
 pub struct TranscriptionJobManager {
     app: AppHandle,
     jobs: Mutex<Jobs>,
@@ -158,6 +169,22 @@ impl TranscriptionJobManager {
         info!("Queued file transcription for history entry {}", entry.id);
         self.queue(entry.id, false);
         Ok(entry)
+    }
+
+    /// GodSpeak: refaz a transcrição com o motor escolhido (`None` = o que está nas configurações).
+    pub fn retry_with_engine(
+        &self,
+        entry_id: i64,
+        engine: Option<crate::settings::TranscriptionEngine>,
+    ) {
+        if let Some(engine) = engine {
+            if let Ok(mut guard) = ENGINE_OVERRIDE.lock() {
+                guard
+                    .get_or_insert_with(Default::default)
+                    .insert(entry_id, engine);
+            }
+        }
+        self.queue(entry_id, true);
     }
 
     /// Queues the entry to be transcribed again from its recording, ahead
@@ -315,8 +342,15 @@ impl TranscriptionJobManager {
             cancelled,
             percent: Cell::new(0),
         };
-        let Some(Transcription { text, language }) = tm.transcribe_in_chunks(samples, &control)?
-        else {
+        // GodSpeak: o motor pode ser a nuvem (da configuração, ou escolhido ao refazer a transcrição).
+        let engine = take_engine_override(entry.id)
+            .unwrap_or(crate::settings::get_settings(&self.app).transcription_engine);
+        let chunked = if engine == crate::settings::TranscriptionEngine::Cloud {
+            tm.transcribe_in_chunks_cloud(samples, &control)?
+        } else {
+            tm.transcribe_in_chunks(samples, &control)?
+        };
+        let Some(Transcription { text, language }) = chunked else {
             return Ok(JobEnd::Cancelled);
         };
         if text.is_empty() {

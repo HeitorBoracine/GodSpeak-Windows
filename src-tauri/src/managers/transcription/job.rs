@@ -33,6 +33,43 @@ pub trait ChunkControl {
 }
 
 impl TranscriptionManager {
+    /// GodSpeak: o mesmo que [`Self::transcribe_in_chunks`], mas na nuvem. O áudio vai em pedaços de até
+    /// 5 minutos (um parágrafo por pedaço) e o texto passa pelos mesmos ajustes locais. `None` se foi interrompido.
+    pub fn transcribe_in_chunks_cloud(
+        &self,
+        audio: Vec<f32>,
+        control: &dyn ChunkControl,
+    ) -> Result<Option<Transcription>> {
+        const WINDOW: usize = 5 * 60 * 16_000;
+        let settings = crate::settings::get_settings(&self.app_handle);
+        let total = audio.len();
+        let mut parts: Vec<String> = Vec::new();
+        let mut done = 0usize;
+        for chunk in audio.chunks(WINDOW) {
+            if !control.proceed() {
+                return Ok(None);
+            }
+            let raw = crate::cloud_stt::transcribe(&settings, chunk)?;
+            let raw = raw.trim();
+            if !raw.is_empty() {
+                parts.push(raw.to_string());
+            }
+            done += chunk.len();
+            control.progress(done, total);
+        }
+        let text = post_process_transcription_text(
+            parts.join("\n\n"),
+            &settings,
+            false,
+            &super::OutputLanguageEvidence::Unknown,
+            &[],
+        );
+        Ok(Some(Transcription {
+            text,
+            language: None,
+        }))
+    }
+
     /// Transcribe `audio` chunk by chunk with the selected model, one
     /// paragraph per chunk. `None` if `control` stopped it.
     pub fn transcribe_in_chunks(

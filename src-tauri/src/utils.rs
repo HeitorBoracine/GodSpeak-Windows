@@ -25,6 +25,11 @@ pub fn redact_text(text: &str) -> &str {
 /// Main window's opening and minimum page size, in logical pixels.
 pub const MAIN_WINDOW_SIZE: (f64, f64) = (720.0, 600.0);
 
+/// Altura da barra de título própria do GodSpeak no Windows (px lógicos).
+/// Precisa bater com TITLE_BAR_HEIGHT em src/components/TitleBar.tsx.
+#[cfg(target_os = "windows")]
+pub const TITLE_BAR_HEIGHT: f64 = 32.0;
+
 /// Title bar height in logical pixels (macOS draws it inside the inner size).
 /// Call on the main thread.
 #[cfg(target_os = "macos")]

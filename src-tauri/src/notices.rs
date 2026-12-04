@@ -49,6 +49,7 @@ pub enum NoticeCode {
     ModelLoadFailed,
     NoModelSelected,
     PostProcessFailed,
+    CopiedNoField,
     FileTranscriptionFailed,
     FilePostProcessFailed,
 }
@@ -66,7 +67,9 @@ impl NoticeCode {
             | Self::ModelLoadFailed
             | Self::NoModelSelected
             | Self::FileTranscriptionFailed => NoticeLevel::Error,
-            Self::PostProcessFailed | Self::FilePostProcessFailed => NoticeLevel::Warning,
+            Self::PostProcessFailed | Self::FilePostProcessFailed | Self::CopiedNoField => {
+                NoticeLevel::Warning
+            }
         }
     }
 
@@ -83,6 +86,7 @@ impl NoticeCode {
             Self::ModelLoadFailed => &strings.model_load_failed_title,
             Self::NoModelSelected => &strings.no_model_selected_title,
             Self::PostProcessFailed => &strings.post_process_failed_title,
+            Self::CopiedNoField => &strings.copied_no_field_title,
             Self::FileTranscriptionFailed => &strings.file_transcription_failed_title,
             Self::FilePostProcessFailed => &strings.file_post_process_failed_title,
         }

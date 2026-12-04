@@ -14,6 +14,7 @@ import {
   FilePlus,
   FolderOpen,
   RotateCcw,
+  SpellCheck,
   Star,
   Trash2,
   X,
@@ -34,7 +35,12 @@ import {
 import { formatDateTime } from "@/utils/dateFormat";
 import { AudioPlayer, AudioPlayerGroup } from "../../ui/AudioPlayer";
 import { Button } from "../../ui/Button";
+import { Input } from "../../ui/Input";
+import { SettingsGroup } from "../../ui/SettingsGroup";
+import { HistoryLimit } from "../HistoryLimit";
+import { RecordingRetentionPeriodSelector } from "../RecordingRetentionPeriod";
 import { copyToClipboard } from "./clipboard";
+import { CreateCorrectionDialog } from "./CreateCorrectionDialog";
 import {
   pickAndTranscribeFiles,
   useFileReadsStore,
@@ -135,6 +141,8 @@ export const HistorySettings: React.FC = () => {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const entriesRef = useRef<HistoryEntry[]>([]);
   const loadingRef = useRef(false);
+  // GodSpeak: busca no histórico
+  const [query, setQuery] = useState("");
 
   // Keep ref in sync for use in IntersectionObserver callback
   useEffect(() => {
@@ -177,6 +185,23 @@ export const HistorySettings: React.FC = () => {
   useEffect(() => {
     loadPage();
   }, [loadPage]);
+
+  // GodSpeak: ao buscar, carrega as páginas que faltam para a busca olhar o histórico inteiro.
+  useEffect(() => {
+    if (!query.trim() || loading || !hasMore) return;
+    const last = entriesRef.current[entriesRef.current.length - 1];
+    if (last) loadPage(last.id);
+  }, [query, loading, hasMore, entries, loadPage]);
+
+  const needle = query.trim().toLowerCase();
+  const shownEntries = needle
+    ? entries.filter(
+        (e) =>
+          e.transcription_text.toLowerCase().includes(needle) ||
+          (e.post_processed_text ?? "").toLowerCase().includes(needle) ||
+          (e.title ?? "").toLowerCase().includes(needle),
+      )
+    : entries;
 
   // Infinite scroll via IntersectionObserver
   useEffect(() => {
@@ -325,7 +350,7 @@ export const HistorySettings: React.FC = () => {
             {reads.map((read) => (
               <FileReadRow key={`read-${read.id}`} read={read} />
             ))}
-            {entries.map((entry) => (
+            {shownEntries.map((entry) => (
               <HistoryEntryComponent
                 key={entry.id}
                 entry={entry}
@@ -348,6 +373,13 @@ export const HistorySettings: React.FC = () => {
 
   return (
     <div className="max-w-3xl w-full mx-auto space-y-6">
+      <SettingsGroup title={t("settings.history.keeping")}>
+        <HistoryLimit descriptionMode="tooltip" grouped={true} />
+        <RecordingRetentionPeriodSelector
+          descriptionMode="tooltip"
+          grouped={true}
+        />
+      </SettingsGroup>
       <div className="space-y-2">
         <div className="px-4 flex items-center justify-between">
           <div>
@@ -367,6 +399,16 @@ export const HistorySettings: React.FC = () => {
               icon={FolderOpen}
             />
           </div>
+        </div>
+        <div className="px-4">
+          <Input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("settings.history.search")}
+            variant="compact"
+            className="w-full"
+          />
         </div>
         <div className="bg-background border border-line rounded-lg overflow-visible">
           {content}
@@ -402,6 +444,9 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
   // Pressed cancel: a running job stops after its current chunk.
   const [cancelling, setCancelling] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [retryOpen, setRetryOpen] = useState(false);
+  const [correctionOpen, setCorrectionOpen] = useState(false);
+  const [correctionSaved, setCorrectionSaved] = useState(false);
   const [overflows, setOverflows] = useState(false);
   const textRef = useRef<HTMLParagraphElement>(null);
 
@@ -492,6 +537,17 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
             )}
           </IconButton>
           <IconButton
+            onClick={() => setCorrectionOpen(true)}
+            disabled={!hasTranscription || retrying}
+            title={t("settings.history.correction.button")}
+          >
+            {correctionSaved ? (
+              <Check width={16} height={16} />
+            ) : (
+              <SpellCheck width={16} height={16} />
+            )}
+          </IconButton>
+          <IconButton
             onClick={onToggleSaved}
             active={entry.saved}
             title={
@@ -518,12 +574,40 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
               <X width={16} height={16} />
             </IconButton>
           ) : (
-            <IconButton
-              onClick={() => retryTranscription(entry.id)}
-              title={t("settings.history.retranscribe")}
-            >
-              <RotateCcw width={16} height={16} />
-            </IconButton>
+            <div className="relative">
+              <IconButton
+                onClick={() => setRetryOpen((open) => !open)}
+                title={t("settings.history.retranscribe")}
+              >
+                <RotateCcw width={16} height={16} />
+              </IconButton>
+              {retryOpen && (
+                <div className="absolute end-0 z-30 mt-1 w-60 rounded-lg border border-line bg-background shadow-lg text-sm overflow-hidden">
+                  {(
+                    [
+                      ["", t("settings.history.retryCurrent")],
+                      ["local", t("settings.history.retryLocal")],
+                      ["cloud", t("settings.history.retryCloud")],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <button
+                      key={value || "current"}
+                      type="button"
+                      className="block w-full text-start px-3 py-2 hover:bg-line"
+                      onClick={() => {
+                        setRetryOpen(false);
+                        void commands.retryHistoryEntryTranscriptionWithEngine(
+                          entry.id,
+                          value || null,
+                        );
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           )}
           <IconButton
             onClick={handleDeleteEntry}
@@ -581,6 +665,15 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
       </div>
 
       <AudioPlayer onLoadRequest={handleLoadAudio} className="w-full" />
+      <CreateCorrectionDialog
+        open={correctionOpen}
+        text={entry.transcription_text}
+        onOpenChange={setCorrectionOpen}
+        onSaved={() => {
+          setCorrectionSaved(true);
+          setTimeout(() => setCorrectionSaved(false), 2000);
+        }}
+      />
     </div>
   );
 };

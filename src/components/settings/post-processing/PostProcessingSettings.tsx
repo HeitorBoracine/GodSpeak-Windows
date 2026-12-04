@@ -19,32 +19,60 @@ import { BaseUrlField } from "../PostProcessingSettingsApi/BaseUrlField";
 import { ApiKeyField } from "../PostProcessingSettingsApi/ApiKeyField";
 import { ModelSelect } from "../PostProcessingSettingsApi/ModelSelect";
 import { usePostProcessProviderState } from "../PostProcessingSettingsApi/usePostProcessProviderState";
-import { ShortcutInput } from "../ShortcutInput";
 import { useSettings } from "../../../hooks/useSettings";
 
-const PostProcessingSettingsApiComponent: React.FC = () => {
+const PostProcessingSettingsApiComponent: React.FC<{
+  sameAccount?: boolean;
+}> = ({ sameAccount = false }) => {
   const { t } = useTranslation();
   const state = usePostProcessProviderState();
+  const { fetchPostProcessModels, postProcessModelOptions } = useSettings();
+
+  // Já com conta pronta (chave, ou URL no provedor "custom"), busca a lista de
+  // modelos sozinho, sem precisar do botão de atualizar.
+  const fetchedFor = React.useRef("");
+  const hasModels =
+    (postProcessModelOptions[state.selectedProviderId] ?? []).length > 0;
+  const accountReady = state.isCustomProvider
+    ? state.baseUrl.trim() !== ""
+    : state.apiKey.trim() !== "";
+  useEffect(() => {
+    if (state.isAppleProvider || !accountReady || hasModels) return;
+    const marker = `${state.selectedProviderId}|${state.apiKey}|${state.baseUrl}`;
+    if (fetchedFor.current === marker) return;
+    fetchedFor.current = marker;
+    void fetchPostProcessModels(state.selectedProviderId);
+  }, [
+    state.isAppleProvider,
+    state.selectedProviderId,
+    state.apiKey,
+    state.baseUrl,
+    accountReady,
+    hasModels,
+    fetchPostProcessModels,
+  ]);
 
   return (
     <>
-      <SettingContainer
-        title={t("settings.postProcessing.api.provider.title")}
-        description={t("settings.postProcessing.api.provider.description")}
-        descriptionMode="tooltip"
-        layout="horizontal"
-        grouped={true}
-      >
-        <div className="flex items-center gap-2">
-          <ProviderSelect
-            options={state.providerOptions}
-            value={state.selectedProviderId}
-            onChange={state.handleProviderSelect}
-          />
-        </div>
-      </SettingContainer>
+      {!sameAccount && (
+        <SettingContainer
+          title={t("settings.postProcessing.api.provider.title")}
+          description={t("settings.postProcessing.api.provider.description")}
+          descriptionMode="tooltip"
+          layout="horizontal"
+          grouped={true}
+        >
+          <div className="flex items-center gap-2">
+            <ProviderSelect
+              options={state.providerOptions}
+              value={state.selectedProviderId}
+              onChange={state.handleProviderSelect}
+            />
+          </div>
+        </SettingContainer>
+      )}
 
-      {state.isAppleProvider ? (
+      {sameAccount ? null : state.isAppleProvider ? (
         state.appleIntelligenceUnavailable ? (
           <Alert variant="error" contained>
             {t("settings.postProcessing.api.appleIntelligence.unavailable")}
@@ -461,27 +489,3 @@ export const PostProcessingSettingsPrompts = React.memo(
   PostProcessingSettingsPromptsComponent,
 );
 PostProcessingSettingsPrompts.displayName = "PostProcessingSettingsPrompts";
-
-export const PostProcessingSettings: React.FC = () => {
-  const { t } = useTranslation();
-
-  return (
-    <div className="max-w-3xl w-full mx-auto space-y-6">
-      <SettingsGroup title={t("settings.postProcessing.hotkey.title")}>
-        <ShortcutInput
-          shortcutId="transcribe_with_post_process"
-          descriptionMode="tooltip"
-          grouped={true}
-        />
-      </SettingsGroup>
-
-      <SettingsGroup title={t("settings.postProcessing.api.title")}>
-        <PostProcessingSettingsApi />
-      </SettingsGroup>
-
-      <SettingsGroup title={t("settings.postProcessing.prompts.title")}>
-        <PostProcessingSettingsPrompts />
-      </SettingsGroup>
-    </div>
-  );
-};

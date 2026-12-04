@@ -457,3 +457,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* GodSpeak: limpeza com IA em andamento -> giro e texto em azul, para diferenciar de "transcrevendo" */
+.scleaning .sspinner {
+  border-top-color: #4c9aff;
+  border-right-color: rgba(76, 154, 255, 0.45);
+}
+.scleaning .swork-label {
+  color: #7db6ff;
+}

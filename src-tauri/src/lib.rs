@@ -8,12 +8,15 @@ mod catalog;
 mod chinese_script;
 pub mod cli;
 mod clipboard;
+mod cloud_stt;
 mod commands;
 pub mod engine_supervisor;
+mod foreground;
 mod helpers;
 mod input;
 mod language_detection;
 mod languages;
+mod learning;
 mod llm_client;
 mod managers;
 mod memory;
@@ -27,7 +30,10 @@ mod secure_input;
 mod settings;
 mod shortcut;
 mod signal_handle;
+mod skip;
 mod system_languages;
+mod text_context;
+mod text_fixes;
 mod transcription_coordinator;
 mod transcription_hook;
 mod tray;
@@ -719,6 +725,11 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_auto_submit_setting,
             shortcut::change_auto_submit_key_setting,
             shortcut::change_post_process_enabled_setting,
+            commands::godspeak::update_godspeak_setting,
+            commands::godspeak::test_cloud_transcription,
+            commands::godspeak::test_post_process_account,
+            commands::godspeak::list_running_apps,
+            commands::history::retry_history_entry_transcription_with_engine,
             shortcut::change_experimental_enabled_setting,
             shortcut::change_post_process_base_url_setting,
             shortcut::change_post_process_api_format_setting,
@@ -1017,12 +1028,29 @@ pub fn run(cli_args: CliArgs) {
             // for portable mode (redirects WebView2 cache to portable Data dir)
             let mut win_builder =
                 tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::App("/".into()))
-                    .title("Handy")
+                    .title("GodSpeak")
+                    // Ícone em alta resolução (256 px): o padrão do Tauri usa o menor
+                    // tamanho do .ico e a barra de tarefas fica borrada.
+                    .icon(tauri::image::Image::from_bytes(include_bytes!(
+                        "../icons/128x128@2x.png"
+                    ))?)?
                     .inner_size(utils::MAIN_WINDOW_SIZE.0, utils::MAIN_WINDOW_SIZE.1)
                     .min_inner_size(utils::MAIN_WINDOW_SIZE.0, utils::MAIN_WINDOW_SIZE.1)
                     .resizable(true)
                     .maximizable(true)
                     .visible(false);
+
+            // No Windows a barra de título é desenhada pelo app (TitleBar.tsx),
+            // então a janela nasce sem a barra nativa e ganha a altura dela.
+            #[cfg(target_os = "windows")]
+            {
+                let (width, height) = utils::MAIN_WINDOW_SIZE;
+                let height = height + utils::TITLE_BAR_HEIGHT;
+                win_builder = win_builder
+                    .decorations(false)
+                    .inner_size(width, height)
+                    .min_inner_size(width, height);
+            }
 
             if let Some(data_dir) = portable::data_dir() {
                 win_builder = win_builder.data_directory(data_dir.join("webview"));

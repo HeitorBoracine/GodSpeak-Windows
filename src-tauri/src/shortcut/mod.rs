@@ -311,7 +311,7 @@ pub fn resume_all_shortcuts(app: &AppHandle) {
         if id == "cancel" {
             continue;
         }
-        if id == "transcribe_with_post_process" && !settings.post_process_enabled {
+        if id == "transcribe_with_post_process" {
             continue;
         }
         if let Err(e) = register_shortcut(app, binding.clone()) {
@@ -506,8 +506,8 @@ fn register_all_shortcuts_for_implementation(
             continue;
         }
 
-        // Skip post-processing shortcut when the feature is disabled
-        if id == "transcribe_with_post_process" && !current_settings.post_process_enabled {
+        // GodSpeak: o atalho extra de refinamento não é mais usado (o atalho normal já refina)
+        if id == "transcribe_with_post_process" {
             continue;
         }
 
@@ -1118,11 +1118,8 @@ pub fn change_post_process_enabled_setting(app: AppHandle, enabled: bool) -> Res
         .get("transcribe_with_post_process")
         .cloned()
     {
-        if enabled {
-            let _ = register_shortcut(&app, binding);
-        } else {
-            let _ = unregister_shortcut(&app, binding);
-        }
+        // GodSpeak: com o refinamento ligado, o atalho normal já refina; o extra fica sempre desligado.
+        let _ = unregister_shortcut(&app, binding);
     }
 
     crate::secure_input::reconcile_fallback(&app);

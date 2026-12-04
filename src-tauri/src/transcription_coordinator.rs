@@ -344,6 +344,12 @@ impl CoordinatorState {
         // input against any already-remembered press instead of dropping it
         // silently.
         if let Stage::Processing = self.stage {
+            // GodSpeak: com a IA limpando o texto, apertar o atalho de novo pula a limpeza
+            // (o texto transcrito sai na hora) em vez de ficar na fila para um novo ditado.
+            if input.is_pressed && crate::skip::request_skip_if_polishing() {
+                debug!("Press skips the AI post-processing");
+                return None;
+            }
             // Only one press can be remembered. Once a binding has claimed it,
             // inputs for a different binding are ignored — the same rule as a
             // different binding pressed while recording — rather than silently

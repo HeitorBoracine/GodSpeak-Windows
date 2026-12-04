@@ -25,10 +25,12 @@ import {
   clearOnboardingProgress,
   type OnboardingStep as OnboardingPreviewStep,
 } from "./components/onboarding/onboardingStore";
-import { DebugSettings, ModelsSettings } from "./components/settings";
+import { DebugSettings } from "./components/settings";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { FileDropOverlay } from "./components/FileDropOverlay";
 import { Sidebar, SidebarSection, SECTIONS_CONFIG } from "./components/Sidebar";
+import { TitleBar } from "./components/TitleBar";
+import { TitleTooltips } from "./components/ui/TitleTooltips";
 import { WhatsNewGate } from "./components/whats-new";
 import { useSettings } from "./hooks/useSettings";
 import { useSettingsStore } from "./stores/settingsStore";
@@ -52,11 +54,6 @@ const renderSettingsContent = (
   onRunModelMigration: () => void,
   onSectionChange: (section: SidebarSection) => void,
 ) => {
-  if (section === "models") {
-    return (
-      <ModelsSettings onChangeLanguages={() => onSectionChange("general")} />
-    );
-  }
   if (section === "debug") {
     return (
       <DebugSettings
@@ -68,7 +65,7 @@ const renderSettingsContent = (
   }
 
   const ActiveComponent =
-    SECTIONS_CONFIG[section]?.component || SECTIONS_CONFIG.general.component;
+    SECTIONS_CONFIG[section]?.component || SECTIONS_CONFIG.dictation.component;
   return <ActiveComponent />;
 };
 
@@ -83,7 +80,7 @@ function App() {
   // is still on disk: they must update it before the app can transcribe.
   const [migrationModelId, setMigrationModelId] = useState<string | null>(null);
   const [currentSection, setCurrentSection] =
-    useState<SidebarSection>("general");
+    useState<SidebarSection>("dictation");
   const showHistory = useCallback(() => setCurrentSection("history"), []);
   const { settings, updateSetting } = useSettings();
   const direction = getLanguageDirection(i18n.language);
@@ -319,7 +316,7 @@ function App() {
     content = (
       <div
         dir={direction}
-        className="h-screen flex flex-col select-none cursor-default"
+        className="h-full flex flex-col select-none cursor-default"
       >
         <ErrorBoundary context="What's New">
           <WhatsNewGate />
@@ -335,7 +332,7 @@ function App() {
             <div ref={settingsScrollRef} className="flex-1 overflow-y-auto">
               {/* Models fills the window: its table scrolls, not the page. */}
               <div
-                className={`flex flex-col items-center p-4 gap-4 ${currentSection === "models" ? "h-full" : ""}`}
+                className="flex flex-col items-center p-4 gap-4"
               >
                 <SecureInputWarning />
                 {renderSettingsContent(
@@ -357,10 +354,12 @@ function App() {
   }
 
   return (
-    <>
-      {content}
+    <div className="h-screen flex flex-col bg-background">
+      <TitleBar />
+      <div className="flex-1 min-h-0 relative">{content}</div>
       <NoticePanel />
-    </>
+      <TitleTooltips />
+    </div>
   );
 }
 

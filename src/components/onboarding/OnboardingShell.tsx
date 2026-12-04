@@ -31,7 +31,7 @@ export const OnboardingShell: React.FC<OnboardingShellProps> = ({
   return (
     <div
       data-onboarding=""
-      className="h-screen w-full flex overflow-hidden bg-background select-none cursor-default"
+      className="h-full w-full flex overflow-hidden bg-background select-none cursor-default"
     >
       {/* Disabled buttons go neutral so the only pink one is the next step.
           The column is capped so a long row truncates instead of widening. */}

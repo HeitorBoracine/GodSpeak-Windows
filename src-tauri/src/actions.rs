@@ -163,6 +163,85 @@ fn build_system_prompt(prompt_template: &str) -> String {
     prompt_template.replace("${output}", "").trim().to_string()
 }
 
+/// O prompt do GodSpeak (o do Android) não tem `${output}`: ele vai inteiro como
+/// mensagem de sistema e a transcrição segue na mensagem do usuário, dentro de
+/// `<transcript>`. Os prompts no estilo do Handy (com `${output}`) continuam
+/// funcionando como antes.
+fn uses_system_mode(prompt: &str) -> bool {
+    !prompt.contains("${output}")
+}
+
+/// A mensagem do usuário: a transcrição e, se houver, o trecho que já está na
+/// caixa antes e depois do cursor (para a IA encaixar o texto novo no que existe).
+fn wrap_transcript(transcription: &str, context: Option<&(String, String)>) -> String {
+    let mut message = String::new();
+    if let Some((before, _)) = context {
+        if !before.is_empty() {
+            message.push_str(&format!("<context_before>{}</context_before>\n", before));
+        }
+    }
+    message.push_str(&format!("<transcript>\n{}\n</transcript>", transcription));
+    if let Some((_, after)) = context {
+        if !after.is_empty() {
+            message.push_str(&format!("\n<context_after>{}</context_after>", after));
+        }
+    }
+    message
+}
+
+/// Se o prompt (editado pelo usuário) não fala do contexto, explica a ele.
+fn with_context_instructions(system: String, has_context: bool) -> String {
+    if !has_context || system.contains("<context_before>") {
+        return system;
+    }
+    format!(
+        "{}\n\nContexto do cursor: <context_before> e <context_after> mostram apenas um trecho do texto já presente na caixa antes/depois do cursor. Nunca repita esse contexto na resposta. Se <context_before> terminar no meio de uma frase (após vírgula, dois-pontos, parêntese aberto ou palavra sem ponto final), comece o texto em minúscula (exceto nomes próprios, marcas, siglas ou o pronome 'I' em inglês). Se <context_after> continuar a mesma frase, não feche com ponto final desnecessário.",
+        system
+    )
+}
+
+/// As palavras incomuns do usuário entram como grafias a respeitar, como no Android.
+fn with_vocabulary(system: String, settings: &AppSettings) -> String {
+    let words: Vec<&str> = settings
+        .custom_words
+        .iter()
+        .map(|w| w.trim())
+        .filter(|w| !w.is_empty())
+        .collect();
+    if words.is_empty() {
+        return system;
+    }
+    format!(
+        "{}\n\nUse estas grafias para nomes e termos quando for isso que o falante quis dizer: {}",
+        system,
+        words.join(", ")
+    )
+}
+
+/// Tira as tags que a IA às vezes devolve junto com o texto.
+fn strip_transcript_tags(text: &str) -> String {
+    let mut out = text.to_string();
+    for tag in [
+        "<transcript>",
+        "</transcript>",
+        "<context_before>",
+        "</context_before>",
+        "<context_after>",
+        "</context_after>",
+    ] {
+        out = out.replace(tag, "");
+    }
+    out.trim().to_string()
+}
+
+fn finish_output(system_mode: bool, text: String) -> String {
+    if system_mode {
+        strip_transcript_tags(&text)
+    } else {
+        text
+    }
+}
+
 /// Returns `true` when a transcription has no meaningful content to
 /// post-process (empty or whitespace-only). Used to skip the post-processing
 /// LLM call when nothing was actually transcribed, which would otherwise make
@@ -292,12 +371,24 @@ async fn post_process_transcription(
     // benefits from it and it adds seconds of latency. llm_client picks the
     // field the endpoint understands and retries without it if rejected.
     let disable_reasoning = matches!(provider.id.as_str(), "custom" | "openrouter");
+    let system_mode = uses_system_mode(&prompt);
+    let context = if system_mode {
+        crate::text_context::take_context()
+    } else {
+        None
+    };
 
     if provider.supports_structured_output {
         debug!("Using structured outputs for provider '{}'", provider.id);
 
-        let system_prompt = build_system_prompt(&prompt);
-        let user_content = transcription.to_string();
+        let mut system_prompt = build_system_prompt(&prompt);
+        let user_content = if system_mode {
+            system_prompt = with_vocabulary(system_prompt, settings);
+            system_prompt = with_context_instructions(system_prompt, context.is_some());
+            wrap_transcript(transcription, context.as_ref())
+        } else {
+            transcription.to_string()
+        };
 
         // Handle Apple Intelligence separately since it uses native Swift APIs
         if provider.id == APPLE_INTELLIGENCE_PROVIDER_ID {
@@ -375,7 +466,10 @@ async fn post_process_transcription(
                         if let Some(transcription_value) =
                             json.get(TRANSCRIPTION_FIELD).and_then(|t| t.as_str())
                         {
-                            let result = strip_invisible_chars(transcription_value);
+                            let result = finish_output(
+                                system_mode,
+                                strip_invisible_chars(transcription_value),
+                            );
                             debug!(
                                 "Structured output post-processing succeeded for provider '{}'. Output length: {} chars",
                                 provider.id,
@@ -384,7 +478,10 @@ async fn post_process_transcription(
                             return PostProcessOutcome::Done(result);
                         } else {
                             error!("Structured output response missing 'transcription' field");
-                            return PostProcessOutcome::Done(strip_invisible_chars(content));
+                            return PostProcessOutcome::Done(finish_output(
+                                system_mode,
+                                strip_invisible_chars(content),
+                            ));
                         }
                     }
                     Err(e) => {
@@ -392,7 +489,10 @@ async fn post_process_transcription(
                             "Failed to parse structured output JSON: {}. Returning raw content.",
                             e
                         );
-                        return PostProcessOutcome::Done(strip_invisible_chars(content));
+                        return PostProcessOutcome::Done(finish_output(
+                            system_mode,
+                            strip_invisible_chars(content),
+                        ));
                     }
                 }
             }
@@ -408,6 +508,53 @@ async fn post_process_transcription(
                 // Fall through to legacy mode below
             }
         }
+    }
+
+    // Modo do GodSpeak sem saída estruturada: prompt como mensagem de sistema.
+    if system_mode {
+        let system = with_context_instructions(
+            with_vocabulary(build_system_prompt(&prompt), settings),
+            context.is_some(),
+        );
+        let user = wrap_transcript(transcription, context.as_ref());
+        let result = if provider.api_format == crate::settings::PostProcessApiFormat::Anthropic {
+            crate::llm_client::send_chat_completion(
+                &provider,
+                api_key,
+                &model,
+                format!("{}\n\n{}", system, user),
+                disable_reasoning,
+            )
+            .await
+        } else {
+            crate::llm_client::send_chat_completion_with_schema(
+                &provider,
+                api_key,
+                &model,
+                user,
+                Some(system),
+                None,
+                disable_reasoning,
+            )
+            .await
+        };
+        return match result {
+            Ok(Some(content)) => PostProcessOutcome::Done(finish_output(
+                true,
+                strip_invisible_chars(strip_think_block(&content)),
+            )),
+            Ok(None) => {
+                error!("LLM API response has no content");
+                PostProcessOutcome::Failed
+            }
+            Err(e) => {
+                error!(
+                    "LLM post-processing failed for provider '{}': {}. Falling back to original transcription.",
+                    provider.id, e
+                );
+                PostProcessOutcome::Failed
+            }
+        };
     }
 
     // Legacy mode: Replace ${output} variable in the prompt with the actual text
@@ -447,6 +594,25 @@ async fn post_process_transcription(
     }
 }
 
+/// GodSpeak: a limpeza com IA, mas entregando o texto sem limpar assim que o usuário aperta o atalho
+/// de novo (veja `skip.rs`). Pular não é falha: o texto sai sem aviso de erro.
+async fn skippable_post_process(settings: &AppSettings, transcription: &str) -> PostProcessOutcome {
+    use futures_util::future::{select, Either};
+    let work = Box::pin(post_process_transcription(settings, transcription));
+    let wait_for_skip = Box::pin(async {
+        while !crate::skip::skip_requested() {
+            tokio::time::sleep(std::time::Duration::from_millis(80)).await;
+        }
+    });
+    match select(work, wait_for_skip).await {
+        Either::Left((outcome, _)) => outcome,
+        Either::Right(_) => {
+            debug!("Post-processing skipped by the user");
+            PostProcessOutcome::Skipped
+        }
+    }
+}
+
 pub(crate) struct ProcessedTranscription {
     pub final_text: String,
     pub post_processed_text: Option<String>,
@@ -468,9 +634,10 @@ pub(crate) async fn process_transcription_output(
 
     if post_process {
         // A reply that's blank once cleaned is no better than none.
+        crate::skip::begin_polishing();
         let outcome = match tokio::time::timeout(
             POST_PROCESS_TIMEOUT,
-            post_process_transcription(&settings, &final_text),
+            skippable_post_process(&settings, &final_text),
         )
         .await
         {
@@ -485,6 +652,7 @@ pub(crate) async fn process_transcription_output(
                 PostProcessOutcome::Failed
             }
         };
+        crate::skip::end_polishing();
         match outcome {
             PostProcessOutcome::Skipped => {}
             PostProcessOutcome::Failed => post_process_failed = true,
@@ -526,7 +694,16 @@ impl ShortcutAction for TranscribeAction {
         let kickoff_started = Instant::now();
         // An empty selection has nothing to load; the check below says so.
         let selected_model = get_settings(app).selected_model;
-        let load_started = !selected_model.is_empty() && tm.initiate_model_load(true);
+        // GodSpeak: com o motor na nuvem não há modelo local para carregar.
+        let cloud =
+            get_settings(app).transcription_engine == crate::settings::TranscriptionEngine::Cloud;
+        // GodSpeak: guarda o programa onde o texto vai entrar (para a regra de limpeza por programa).
+        crate::foreground::remember_dictation_app();
+        // GodSpeak: lê o trecho do campo antes/depois do cursor (contexto da limpeza com IA).
+        if get_settings(app).post_process_enabled {
+            crate::text_context::capture_context_in_background();
+        }
+        let load_started = !cloud && !selected_model.is_empty() && tm.initiate_model_load(true);
         let rm_clone = Arc::clone(&rm);
         std::thread::spawn(move || {
             if let Err(e) = rm_clone.preload_vad() {
@@ -537,7 +714,7 @@ impl ShortcutAction for TranscribeAction {
 
         // Don't open the mic if nothing can transcribe the recording. A load
         // started above reports its own failure; one already running doesn't.
-        if !tm.is_model_loaded() {
+        if !cloud && !tm.is_model_loaded() {
             if selected_model.is_empty() {
                 warn!("Not starting recording: no model is selected");
                 tm.raise_no_model_selected();
@@ -573,10 +750,11 @@ impl ShortcutAction for TranscribeAction {
         // Use the app-facing model capability as the single pre-recording source
         // for live streaming decisions. Unknown support is represented as false
         // until the model registry is updated by discovery or runtime load.
-        let model_supports_streaming = selected_model_info
-            .as_ref()
-            .map(|m| m.supports_streaming)
-            .unwrap_or(false);
+        let model_supports_streaming = !cloud
+            && selected_model_info
+                .as_ref()
+                .map(|m| m.supports_streaming)
+                .unwrap_or(false);
         let vad_policy = if !settings.vad_enabled {
             VadPolicy::Disabled
         } else if model_supports_streaming {
@@ -736,7 +914,12 @@ impl ShortcutAction for TranscribeAction {
         play_feedback_sound(app, SoundType::Stop);
 
         let binding_id = binding_id.to_string(); // Clone binding_id for the async task
-        let post_process = self.post_process;
+                                                 // GodSpeak: a limpeza com IA só vale nos programas escolhidos (por padrão, em todos).
+                                                 // Como no Android: com "Refinar a transcrição" ligado, todo ditado é refinado
+                                                 // (não só o do atalho extra "transcrever com pós-processamento").
+        let post_process = (self.post_process || get_settings(app).post_process_enabled)
+            && get_settings(app)
+                .post_process_allowed_for(crate::foreground::dictation_app().as_deref());
         let cancel_generation = rm.cancel_generation();
 
         tauri::async_runtime::spawn(async move {
@@ -920,6 +1103,8 @@ impl ShortcutAction for TranscribeAction {
                                                         "Text pasted successfully in {:?}",
                                                         paste_time.elapsed()
                                                     );
+                                                    // GodSpeak: aprender com as correções feitas depois.
+                                                    crate::learning::start_watching(&ah_clone);
                                                     // Leave a newer session's notice alone.
                                                     if owns_ui() {
                                                         notices::clear(
@@ -935,6 +1120,13 @@ impl ShortcutAction for TranscribeAction {
                                                     });
                                                     (TranscriptionOutcome::Typed, notice)
                                                 }
+                                                Ok(utils::PasteOutcome::CopiedOnly) => (
+                                                    TranscriptionOutcome::Typed,
+                                                    Some(Notice::new(
+                                                        NoticeCode::CopiedNoField,
+                                                        NoticeSource::Dictation,
+                                                    )),
+                                                ),
                                                 Ok(utils::PasteOutcome::Blocked) => (
                                                     TranscriptionOutcome::Failed,
                                                     Some(Notice::new(

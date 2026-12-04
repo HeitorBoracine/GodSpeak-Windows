@@ -98,6 +98,10 @@ const OVERLAY_BOTTOM_OFFSET: f64 = 15.0;
 #[cfg(any(target_os = "windows", target_os = "linux"))]
 const OVERLAY_BOTTOM_OFFSET: f64 = 40.0;
 
+/// Windows: distância (em pixels lógicos) entre o balão e o topo da barra de tarefas.
+#[cfg(target_os = "windows")]
+const OVERLAY_WORK_AREA_MARGIN: f64 = 12.0;
+
 /// Configures the edge and offset of a GTK layer surface. gtk-layer-shell
 /// commits anchor and margin changes itself, including while the surface is
 /// mapped, so changing position does not require a manual hide/show cycle.
@@ -329,6 +333,7 @@ fn windows_text_scale_factor() -> f64 {
 fn windows_overlay_bounds(
     monitor_position: PhysicalPosition<i32>,
     monitor_size: PhysicalSize<u32>,
+    work_area_bottom: i32,
     scale: f64,
     text_scale: f64,
     logical_width: f64,
@@ -346,10 +351,12 @@ fn windows_overlay_bounds(
         OverlayPosition::Top => {
             (monitor_position.y as f64 + OVERLAY_TOP_OFFSET * scale).round() as i32
         }
-        OverlayPosition::Bottom => (monitor_position.y as f64 + monitor_size.height as f64
-            - height as f64
-            - OVERLAY_BOTTOM_OFFSET * scale)
-            .round() as i32,
+        // GodSpeak: ancorado na borda de baixo da ÁREA DE TRABALHO (acima da barra de
+        // tarefas, seja ela pequena, média ou grande), com uma margem fixa.
+        OverlayPosition::Bottom => {
+            (work_area_bottom as f64 - height as f64 - OVERLAY_WORK_AREA_MARGIN * scale).round()
+                as i32
+        }
     };
 
     (x, y, width, height)
@@ -369,9 +376,12 @@ fn place_windows_overlay(
     let monitor = get_monitor_with_cursor(app_handle)
         .ok_or_else(|| "failed to determine the monitor containing the cursor".to_string())?;
     let text_scale = windows_text_scale_factor();
+    let work_area = monitor.work_area();
+    let work_area_bottom = work_area.position.y + work_area.size.height as i32;
     let (x, y, width, height) = windows_overlay_bounds(
         *monitor.position(),
         *monitor.size(),
+        work_area_bottom,
         monitor.scale_factor(),
         text_scale,
         logical_width,
@@ -923,18 +933,20 @@ mod tests {
             windows_overlay_bounds(
                 monitor_position,
                 monitor_size,
+                2160,
                 1.5,
                 1.0,
                 OVERLAY_WIDTH,
                 OVERLAY_HEIGHT,
                 OverlayPosition::Bottom,
             ),
-            (3641, 2025, 399, 75)
+            (3641, 2067, 399, 75)
         );
         assert_eq!(
             windows_overlay_bounds(
                 monitor_position,
                 monitor_size,
+                2160,
                 1.5,
                 1.0,
                 OVERLAY_WIDTH,
@@ -952,13 +964,14 @@ mod tests {
             windows_overlay_bounds(
                 PhysicalPosition::new(-2560, -200),
                 PhysicalSize::new(2560, 1440),
+                1240,
                 1.25,
                 1.0,
                 OVERLAY_STREAM_WIDTH,
                 OVERLAY_STREAM_HEIGHT,
                 OverlayPosition::Bottom,
             ),
-            (-1530, 1040, 500, 150)
+            (-1530, 1075, 500, 150)
         );
     }
 
@@ -971,6 +984,7 @@ mod tests {
         let (x, y, width, height) = windows_overlay_bounds(
             monitor_position,
             monitor_size,
+            1240,
             1.25,
             1.1,
             OVERLAY_STREAM_WIDTH,
@@ -978,13 +992,14 @@ mod tests {
             OverlayPosition::Bottom,
         );
         // 400x120 logical at 1.25 DPI x 1.1 text, still centered horizontally.
-        assert_eq!((x, y, width, height), (-1555, 1025, 550, 165));
-        // Bottom edge unchanged from the 1.0 case above (1040 + 150).
-        assert_eq!(y + height, 1190);
+        assert_eq!((x, y, width, height), (-1555, 1060, 550, 165));
+        // Bottom edge unchanged from the 1.0 case above (1075 + 150).
+        assert_eq!(y + height, 1225);
 
         let (_, top_y, _, _) = windows_overlay_bounds(
             monitor_position,
             monitor_size,
+            1240,
             1.25,
             1.1,
             OVERLAY_STREAM_WIDTH,

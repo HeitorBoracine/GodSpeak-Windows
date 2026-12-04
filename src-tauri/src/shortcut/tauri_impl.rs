@@ -21,8 +21,8 @@ pub fn init_shortcuts(app: &AppHandle) {
         if id == "cancel" {
             continue; // Skip cancel shortcut, it will be registered dynamically
         }
-        // Skip post-processing shortcut when the feature is disabled
-        if id == "transcribe_with_post_process" && !user_settings.post_process_enabled {
+        // GodSpeak: o atalho extra de refinamento não é mais usado (o atalho normal já refina)
+        if id == "transcribe_with_post_process" {
             continue;
         }
         let binding = user_settings

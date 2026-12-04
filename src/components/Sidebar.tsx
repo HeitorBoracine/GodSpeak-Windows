@@ -1,19 +1,26 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Cog, FlaskConical, History, Info, Sparkles, Cpu } from "lucide-react";
-import HandyTextLogo from "./icons/HandyTextLogo";
-import HandyHand from "./icons/HandyHand";
+import {
+  Cloud,
+  Cog,
+  FlaskConical,
+  History,
+  Info,
+  Keyboard,
+  Mic,
+  Type,
+} from "lucide-react";
+import GodSpeakLogo from "./icons/GodSpeakLogo";
 import { useSettings } from "../hooks/useSettings";
 import {
-  GeneralSettings,
   AdvancedSettings,
   HistorySettings,
   AboutSettings,
-  PostProcessingSettings,
-  ModelsSettings,
+  CloudSettings,
+  DictationSettings,
+  ShortcutSettings,
+  TextSettings,
 } from "./settings";
-
-export type SidebarSection = keyof typeof SECTIONS_CONFIG;
 
 interface IconProps {
   width?: number | string;
@@ -31,11 +38,33 @@ interface SectionConfig {
   enabled: (settings: any) => boolean;
 }
 
+/**
+ * As abas seguem as do app do Android (Ditado, Texto, IA e nuvem, Botão,
+ * Histórico), na mesma ordem. Avançado, Diagnóstico e Sobre são só do Windows.
+ */
 export const SECTIONS_CONFIG = {
-  general: {
-    labelKey: "sidebar.general",
-    icon: HandyHand,
-    component: GeneralSettings,
+  dictation: {
+    labelKey: "sidebar.dictation",
+    icon: Mic,
+    component: DictationSettings,
+    enabled: () => true,
+  },
+  text: {
+    labelKey: "sidebar.text",
+    icon: Type,
+    component: TextSettings,
+    enabled: () => true,
+  },
+  cloud: {
+    labelKey: "sidebar.cloud",
+    icon: Cloud,
+    component: CloudSettings,
+    enabled: () => true,
+  },
+  shortcut: {
+    labelKey: "sidebar.shortcut",
+    icon: Keyboard,
+    component: ShortcutSettings,
     enabled: () => true,
   },
   history: {
@@ -44,23 +73,11 @@ export const SECTIONS_CONFIG = {
     component: HistorySettings,
     enabled: () => true,
   },
-  models: {
-    labelKey: "sidebar.models",
-    icon: Cpu,
-    component: ModelsSettings,
-    enabled: () => true,
-  },
   advanced: {
     labelKey: "sidebar.advanced",
     icon: Cog,
     component: AdvancedSettings,
     enabled: () => true,
-  },
-  postprocessing: {
-    labelKey: "sidebar.postProcessing",
-    icon: Sparkles,
-    component: PostProcessingSettings,
-    enabled: (settings) => settings?.post_process_enabled ?? false,
   },
   debug: {
     labelKey: "sidebar.debug",
@@ -75,6 +92,8 @@ export const SECTIONS_CONFIG = {
     enabled: () => true,
   },
 } as const satisfies Record<string, SectionConfig>;
+
+export type SidebarSection = keyof typeof SECTIONS_CONFIG;
 
 interface SidebarProps {
   activeSection: SidebarSection;
@@ -94,7 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <div className="flex flex-col w-40 h-full border-e border-line items-center px-2">
-      <HandyTextLogo width={120} className="m-4" />
+      <GodSpeakLogo width={140} className="m-4" />
       <div className="flex flex-col w-full items-center gap-1 pt-2 border-t border-line">
         {availableSections.map((section) => {
           const Icon = section.icon;

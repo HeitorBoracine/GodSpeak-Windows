@@ -27,6 +27,7 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
 }) => {
   const info = (
     <InfoTooltip
+      title={title}
       text={description}
       placement={tooltipPosition === "bottom" ? "below" : "above"}
     />

@@ -27,7 +27,29 @@ export function getTranslatedModelDescription(
   if (model.is_custom) {
     return t("onboarding.customModelDescription");
   }
+  // Descrições do catálogo: a tabela é indexada pelo texto em inglês, porque o
+  // id do modelo muda com a variante baixada (repositório/arquivo).
+  const catalogTexts = t("modelDescriptions", {
+    returnObjects: true,
+    defaultValue: {},
+  }) as unknown;
+  if (catalogTexts && typeof catalogTexts === "object") {
+    const fromCatalog = (catalogTexts as Record<string, unknown>)[
+      model.description
+    ];
+    if (typeof fromCatalog === "string" && fromCatalog !== "") {
+      return fromCatalog;
+    }
+  }
   const translationKey = `onboarding.models.${model.id}.description`;
   const translated = t(translationKey, { defaultValue: "" });
-  return translated !== "" ? translated : model.description;
+  if (translated !== "") return translated;
+  // Modelo achado no cache do Hugging Face: o texto vem pronto do backend.
+  const cachePrefix = "From Hugging Face cache: ";
+  if (model.description.startsWith(cachePrefix)) {
+    return t("modelDescriptionFromHfCache", {
+      repo: model.description.slice(cachePrefix.length),
+    });
+  }
+  return model.description;
 }

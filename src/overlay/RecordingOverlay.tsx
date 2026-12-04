@@ -296,7 +296,7 @@ const RecordingOverlay: React.FC = () => {
   const cancelBtn = (
     <button
       className="sx"
-      aria-label="cancel"
+      aria-label={t("overlay.cancel")}
       onClick={() => commands.cancelOperation()}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -327,8 +327,8 @@ const RecordingOverlay: React.FC = () => {
 
   // spinner (left) | label (center) | cancel (right) — same 3-zone grid as the
   // listening row, so the label is centered.
-  const workingRow = (label: string, showCancel: boolean) => (
-    <div className="sbase">
+  const workingRow = (label: string, showCancel: boolean, cleaning = false) => (
+    <div className={`sbase ${cleaning ? "scleaning" : ""}`}>
       <div className="sbase-l">
         <span className="sspinner" />
       </div>
@@ -422,6 +422,7 @@ const RecordingOverlay: React.FC = () => {
                     ? t("overlay.processing")
                     : transcribingLabel,
                   true,
+                  workKind === "polishing",
                 )
               : listeningRow(open, true)}
         </div>
@@ -450,7 +451,7 @@ const RecordingOverlay: React.FC = () => {
         {shownNotice
           ? noticeRow
           : working
-            ? workingRow(workLabel, true)
+            ? workingRow(workLabel, true, state === "processing")
             : listeningRow(false, true)}
       </div>
     </div>

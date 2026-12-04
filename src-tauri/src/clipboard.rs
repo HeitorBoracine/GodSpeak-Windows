@@ -884,6 +884,8 @@ pub enum PasteOutcome {
     Pasted,
     /// The focused window takes no input from Handy, so nothing arrived.
     Blocked,
+    /// GodSpeak: no text field was in focus, so the text was left in the clipboard.
+    CopiedOnly,
 }
 
 /// Whether `paste_method` works by sending keystrokes to the focused window.
@@ -902,6 +904,16 @@ fn sends_keys(paste_method: PasteMethod) -> bool {
 pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String> {
     let _paste = PASTE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
     let settings = get_settings(&app_handle);
+
+    // GodSpeak: sem campo de texto em foco, não há onde colar; deixa o texto na área
+    // de transferência (como no Android) para o usuário colar onde quiser.
+    if settings.copy_when_no_field
+        && sends_keys(settings.paste_method)
+        && crate::text_context::focus_is_clearly_not_a_text_field()
+    {
+        write_text_to_clipboard(&app_handle, &text)?;
+        return Ok(PasteOutcome::CopiedOnly);
+    }
 
     // Windows drops the keystrokes Handy sends to an elevated window and may
     // not say so, so ask before pasting instead of trusting the result. The

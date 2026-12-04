@@ -248,6 +248,52 @@ async changePostProcessEnabledSetting(enabled: boolean) : Promise<Result<null, s
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Muda uma opção do GodSpeak. `value_json` é o valor em JSON (por exemplo `"cloud"` ou `["chrome.exe"]`).
+ */
+async updateGodspeakSetting(key: string, valueJson: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("update_godspeak_setting", { key, valueJson }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Teste da conta de transcrição na nuvem: manda 1 s de silêncio e diz se a API respondeu.
+ */
+async testCloudTranscription() : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("test_cloud_transcription") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Teste da conta da limpeza com IA: pede uma resposta curta ao modelo escolhido.
+ */
+async testPostProcessAccount() : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("test_post_process_account") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Programas com janela aberta agora (nomes dos .exe), para escolher em quais a limpeza vale.
+ */
+async listRunningApps() : Promise<string[]> {
+    return await TAURI_INVOKE("list_running_apps");
+},
+/**
+ * GodSpeak: refaz a transcrição de uma entrada com o motor escolhido
+ * (`"local"` = neste computador, `"cloud"` = na nuvem, vazio = o das configurações).
+ */
+async retryHistoryEntryTranscriptionWithEngine(id: number, engine: string | null) : Promise<void> {
+    await TAURI_INVOKE("retry_history_entry_transcription_with_engine", { id, engine });
+},
 async changeExperimentalEnabledSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_experimental_enabled_setting", { enabled }) };
@@ -1023,10 +1069,8 @@ async updateRecordingRetentionPeriod(period: string) : Promise<Result<null, stri
 }
 },
 /**
- * Checks if the Mac is a laptop by detecting battery presence
- * 
- * This uses pmset to check for battery information.
- * Returns true if a battery is detected (laptop), false otherwise (desktop)
+ * Stub implementation for non-macOS platforms
+ * Always returns false since laptop detection is macOS-specific
  */
 async isLaptop() : Promise<Result<boolean, string>> {
     try {
@@ -1081,6 +1125,10 @@ transcriptionJob: "transcription-job"
 
 /** user-defined types **/
 
+/**
+ * Which applications a rule covers.
+ */
+export type AppRuleMode = "all" | "only" | "except"
 /**
  * The container-level `serde(default)` (backed by the `Default` impl below)
  * guarantees every field — including ones added in the future — falls back to
@@ -1170,7 +1218,52 @@ language_detection_window_secs?: number;
  * not gated on this — that follows model capability. Migrated from the old
  * `overlay_position` (position `none` → style `None`).
  */
-overlay_style?: OverlayStyle }
+overlay_style?: OverlayStyle; 
+/**
+ * Where speech is turned into text: a model on this computer, or a cloud API.
+ */
+transcription_engine?: TranscriptionEngine; 
+/**
+ * Provider used by the cloud engine (an id from `post_process_providers`;
+ * only OpenAI-compatible `/audio/transcriptions` providers make sense).
+ * Its API key is the provider's entry in `post_process_api_keys`.
+ */
+cloud_stt_provider_id?: string; 
+/**
+ * Cloud transcription model per provider id.
+ */
+cloud_stt_models?: Partial<{ [key in string]: string }>; 
+/**
+ * Which apps get AI post-processing: all (default), only the listed ones, or all but them.
+ */
+post_process_app_mode?: AppRuleMode; 
+/**
+ * Executable names (like `chrome.exe`) the app rule applies to.
+ */
+post_process_apps?: string[]; 
+/**
+ * Exact corrections, one per line: `what it heard -> what you meant`.
+ */
+text_replacements?: string; 
+/**
+ * Writes spoken numbers as digits ("twenty five" -> 25, "vinte e cinco" -> 25).
+ */
+numbers_to_digits?: boolean; 
+/**
+ * On: AI cleanup uses the same account (provider + API key) as cloud
+ * transcription, like the Android app. Off: it uses its own provider.
+ */
+post_process_same_account?: boolean; 
+/**
+ * After a dictation, watch the text field for small name/term fixes the user
+ * makes and add them to the dictionary (like the Android app).
+ */
+learn_corrections?: boolean; 
+/**
+ * With no text field in focus, leave the dictated text in the clipboard
+ * instead of pasting into nothing (like the Android app).
+ */
+copy_when_no_field?: boolean }
 export type AudioDevice = { index: string; name: string; is_default: boolean }
 export type AutoSubmitKey = "enter" | "ctrl_enter" | "cmd_enter"
 export type AutoUnavailableReason = 
@@ -1337,7 +1430,7 @@ detail: string | null }
 /**
  * The frontend maps each code to its text in `src/lib/notices.ts`.
  */
-export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "FileTranscriptionFailed" | "FilePostProcessFailed"
+export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "CopiedNoField" | "FileTranscriptionFailed" | "FilePostProcessFailed"
 export type NoticeLevel = 
 /**
  * Nothing came out, or Handy can't do its job.
@@ -1509,6 +1602,10 @@ export type TranscribeAcceleratorSetting = "auto" | "cpu" | "gpu"
  * Emitted when a dictation finishes (not on cancel); onboarding uses it to measure speed.
  */
 export type TranscriptionCompleteEvent = { outcome: TranscriptionOutcome; audio_seconds: number; wait_seconds: number }
+/**
+ * The speech-to-text engine.
+ */
+export type TranscriptionEngine = "local" | "cloud"
 /**
  * A background transcription of one History entry.
  */
