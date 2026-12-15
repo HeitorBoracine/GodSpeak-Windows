@@ -411,6 +411,14 @@ fn not_a_text_field_blocking() -> bool {
         50035, // item de cabeçalho
         50037, // barra de título
         50038, // separador
+        50008, // lista
+        50018, // controle de abas
+        50023, // árvore
+        50026, // grupo
+        50028, // grade de dados
+        50032, // janela
+        50033, // painel (foco "solto" numa janela, sem campo)
+        50036, // tabela
     ];
 
     unsafe {
@@ -436,8 +444,10 @@ fn not_a_text_field_blocking() -> bool {
             return false;
         };
         let Ok(element) = automation.GetFocusedElement() else {
+            info!("Focus check: no focused element reported, pasting as usual");
             return false;
         };
+        info!("Focus check: {}", describe_element(&element));
         // Um campo que aceita escrita (mesmo de um tipo "estranho") vale como campo.
         if let Ok(value) =
             element.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId)

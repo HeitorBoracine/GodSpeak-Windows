@@ -352,7 +352,7 @@
           },
           "cancel": {
             "name": "Cancel Shortcut",
-            "description": "The keyboard shortcut to cancel the current recording."
+            "description": "The key that cancels the recording in progress. The default is the Esc (Escape) key, at the top-left of the keyboard."
           },
           "transcribe_with_post_process": {
             "name": "Dictation with cleanup shortcut",
@@ -507,15 +507,15 @@
       },
       "startHidden": {
         "label": "Start Hidden",
-        "description": "Launch to system tray without opening the window."
+        "description": "On launch, GodSpeak stays in the tray without showing the window. It depends on 'Show Tray Icon': with the icon off, the window opens normally so you don't lose access to the app. Combine with 'Launch on Startup' to start quietly."
       },
       "autostart": {
         "label": "Launch on Startup",
-        "description": "Automatically start GodSpeak when you log in to your computer."
+        "description": "Opens GodSpeak by itself when you sign in to Windows. Combine with 'Start Hidden' to start only in the tray, without the window."
       },
       "showTrayIcon": {
         "label": "Show Tray Icon",
-        "description": "Display the GodSpeak icon in the system tray."
+        "description": "Shows the GodSpeak icon near the clock. Closing the window only hides it: the app keeps running, and the icon is the way to reopen it or quit. Without the icon, reopen GodSpeak from the Start menu. With the icon off, 'Start Hidden' is ignored."
       },
       "overlay": {
         "style": {
@@ -566,7 +566,7 @@
       },
       "clipboardHandling": {
         "title": "Clipboard Handling",
-        "description": "Don't Modify Clipboard preserves your current clipboard contents after transcription. Copy to Clipboard leaves the transcription result in your clipboard after pasting.",
+        "description": "Sets what stays in the clipboard after the text is pasted.\n\nDon't Modify: what you had copied before comes back; the transcription is not kept.\n\nCopy to Clipboard: the transcription stays there, ready to paste again elsewhere.\n\nWith 'Copy only, don't paste' the text is always left copied. 'Copy when there is no text field' takes priority: with no field in focus, the text is copied even on Don't Modify.",
         "options": {
           "dontModify": "Don't Modify Clipboard",
           "copyToClipboard": "Copy to Clipboard"
@@ -1021,7 +1021,7 @@
       },
       "copyNoField": {
         "title": "Copy when there is no text field",
-        "description": "If no text field is in focus when dictation ends (for example, you are on the desktop or in a file list), the text stays in the clipboard instead of being pasted into nothing. Just press Ctrl+V wherever you like.\n\nIt only acts when it is certain there is nowhere to type; when in doubt, the text is pasted as usual."
+        "description": "When dictation ends and no text field is in focus (for example, you are on the desktop or in a folder), the text is copied to the clipboard instead of being pasted into nothing, and a quick notice appears. Just press Ctrl+V wherever you like.\n\nIt takes priority over 'Clipboard Handling': even on Don't Modify, the text is copied in this case. It only applies to methods that paste or type. It only acts when it is certain there is nowhere to type; when in doubt, the text is pasted as usual."
       }
     },
     "dictation": {

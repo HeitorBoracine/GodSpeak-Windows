@@ -83,12 +83,7 @@ export const DictationSettings: React.FC = () => {
             </h2>
           </div>
           <div className="overflow-hidden rounded-xl border-2 border-logo-primary/50 bg-logo-primary/5 shadow-md">
-            <button
-              type="button"
-              onClick={() => setShowModels((open) => !open)}
-              aria-expanded={showModels}
-              className="flex w-full cursor-pointer items-center gap-4 px-4 py-4 text-start transition-colors hover:bg-logo-primary/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-logo-primary"
-            >
+            <div className="flex w-full items-center gap-4 px-4 py-4 text-start">
               <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-logo-primary/15 text-logo-primary">
                 <Cpu className="size-6" aria-hidden="true" />
               </span>
@@ -104,7 +99,12 @@ export const DictationSettings: React.FC = () => {
                     : t("settings.dictation.model.choose")}
                 </p>
               </div>
-              <span className="flex shrink-0 items-center gap-1.5 rounded-lg bg-logo-primary px-3 py-1.5 text-sm font-semibold text-white">
+              <button
+                type="button"
+                onClick={() => setShowModels((open) => !open)}
+                aria-expanded={showModels}
+                className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-logo-primary px-3 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-logo-primary focus-visible:ring-offset-2"
+              >
                 {showModels
                   ? t("settings.dictation.model.close")
                   : t("settings.dictation.model.open")}
@@ -112,8 +112,8 @@ export const DictationSettings: React.FC = () => {
                   className={`size-4 transition-transform ${showModels ? "rotate-180" : ""}`}
                   aria-hidden="true"
                 />
-              </span>
-            </button>
+              </button>
+            </div>
             {showModels && (
               <div className="border-t border-logo-primary/30 bg-background">
                 {/* A tabela de modelos preenche a altura que recebe e rola por dentro. */}

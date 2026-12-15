@@ -26,6 +26,8 @@ const COMPOUND_KEY_DISPLAY: Record<string, string> = {
   pagedown: "Page Down",
   printscreen: "Print Screen",
   scrolllock: "Scroll Lock",
+  escape: "Esc",
+  esc: "Esc",
 };
 
 /**

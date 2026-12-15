@@ -352,7 +352,7 @@
           },
           "cancel": {
             "name": "Atalho de Cancelar",
-            "description": "O atalho de teclado para cancelar a gravação atual."
+            "description": "A tecla que cancela a gravação em andamento. Por padrão é a tecla Esc (Escape), no canto superior esquerdo do teclado."
           },
           "transcribe_with_post_process": {
             "name": "Atalho de ditado com limpeza",
@@ -507,15 +507,15 @@
       },
       "startHidden": {
         "label": "Iniciar Oculto",
-        "description": "Iniciar na bandeja do sistema sem abrir a janela."
+        "description": "Ao abrir, o GodSpeak fica só na bandeja, sem mostrar a janela. Depende de 'Mostrar ícone na bandeja': com o ícone desligado, a janela abre normalmente para você não perder o acesso ao app. Combine com 'Iniciar na inicialização' para ele subir discreto."
       },
       "autostart": {
         "label": "Iniciar na Inicialização",
-        "description": "Iniciar automaticamente o GodSpeak quando você fizer login no seu computador."
+        "description": "Abre o GodSpeak sozinho quando você entra no Windows. Combine com 'Iniciar oculto' para ele subir só na bandeja, sem abrir a janela."
       },
       "showTrayIcon": {
         "label": "Mostrar ícone na bandeja",
-        "description": "Exibir o ícone do GodSpeak na bandeja do sistema."
+        "description": "Mostra o ícone do GodSpeak perto do relógio. Fechar a janela só a esconde: o app segue rodando, e o ícone é o caminho para reabri-la ou sair. Sem o ícone, reabra abrindo o GodSpeak de novo pelo menu Iniciar. Com o ícone desligado, 'Iniciar oculto' é ignorado."
       },
       "overlay": {
         "style": {
@@ -538,7 +538,7 @@
       },
       "pasteMethod": {
         "title": "Método de Colar",
-        "description": "Como o GodSpeak coloca o texto no programa onde você está. Só um método é usado por vez: o que muda é qual atalho o GodSpeak aperta por você, porque nem todo programa responde ao mesmo.\n\nColar com {{modifier}}+V (padrão): copia o texto e aperta {{modifier}}+V. Funciona na maioria dos programas.\n\nColar com Ctrl+Shift+V: o mesmo, mas com Ctrl+Shift+V. Use em terminais (PowerShell, Windows Terminal, Git Bash), onde o Ctrl+V comum não cola.\n\nColar com Shift+Insert: o mesmo, com Shift+Insert. Alternativa para programas antigos que não respondem ao Ctrl+V.\n\nDigitar direto: simula o teclado e digita o texto letra por letra, sem usar a área de transferência. É mais lento em textos longos.\n\nSó copiar, sem colar: não cola nada. O texto fica na área de transferência e no histórico, para você colar quando quiser.",
+        "description": "Como o GodSpeak coloca o texto no programa onde você está. Só um método é usado por vez: o que muda é qual atalho o GodSpeak aperta por você, porque nem todo programa responde ao mesmo.\n\nColar com {{modifier}}+V (padrão): guarda o que está na área de transferência, coloca o texto lá por um instante, aperta {{modifier}}+V e restaura o conteúdo antigo (veja 'Manipulação da Área de Transferência'). Funciona na maioria dos programas.\n\nColar com Ctrl+Shift+V: o mesmo, mas com Ctrl+Shift+V. Use em terminais (PowerShell, Windows Terminal, Git Bash), onde o Ctrl+V comum não cola.\n\nColar com Shift+Insert: o mesmo, com Shift+Insert. Alternativa para programas antigos que não respondem ao Ctrl+V.\n\nDigitar direto: simula o teclado e digita o texto letra por letra, sem usar a área de transferência. É mais lento em textos longos.\n\nSó copiar, sem colar: não cola nada. O texto fica na área de transferência e no histórico, para você colar quando quiser.\n\nSe não houver campo de texto em foco, veja também 'Copiar quando não houver campo de texto'.",
         "options": {
           "clipboard": "Colar com {{modifier}}+V (padrão)",
           "clipboardCtrlShiftV": "Colar com Ctrl+Shift+V",
@@ -566,7 +566,7 @@
       },
       "clipboardHandling": {
         "title": "Manipulação da Área de Transferência",
-        "description": "Não Modificar Área de Transferência preserva o conteúdo atual da área de transferência após a transcrição. Copiar para Área de Transferência deixa o resultado da transcrição na área de transferência após colar.",
+        "description": "Define o que fica na área de transferência depois que o texto é colado.\n\nNão modificar: o que você tinha copiado antes volta ao normal; a transcrição não fica guardada.\n\nCopiar para a área de transferência: a transcrição fica lá, pronta para colar de novo em outro lugar.\n\nNo método 'Só copiar, sem colar' o texto sempre fica copiado. E 'Copiar quando não houver campo de texto' tem prioridade: sem campo em foco, o texto é copiado mesmo em 'Não modificar'.",
         "options": {
           "dontModify": "Não Modificar Área de Transferência",
           "copyToClipboard": "Copiar para Área de Transferência"
@@ -1021,7 +1021,7 @@
       },
       "copyNoField": {
         "title": "Copiar quando não houver campo de texto",
-        "description": "Se nenhum campo de texto estiver em foco quando o ditado terminar (por exemplo, você está na área de trabalho ou numa lista de arquivos), o texto fica copiado na área de transferência em vez de ser colado no vazio. É só dar Ctrl+V onde quiser.\n\nSó age quando há certeza de que não há onde digitar; na dúvida, o texto é colado normalmente."
+        "description": "Quando o ditado termina e nenhum campo de texto está em foco (por exemplo, você está na área de trabalho ou numa pasta), o texto é copiado para a área de transferência em vez de ser colado no vazio, e um aviso rápido aparece. É só dar Ctrl+V onde quiser.\n\nTem prioridade sobre 'Manipulação da Área de Transferência': mesmo em 'Não modificar', o texto fica copiado nesse caso. Só vale para os métodos que colam ou digitam. Só age quando há certeza de que não há onde digitar; na dúvida, o texto é colado normalmente."
       }
     },
     "dictation": {
