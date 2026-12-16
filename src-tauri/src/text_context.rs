@@ -463,6 +463,22 @@ fn not_a_text_field_blocking() -> bool {
         let Ok(kind) = element.CurrentControlType() else {
             return false;
         };
+        // Apps WinUI/XAML (WhatsApp, Configurações...) entregam o foco só como o painel que
+        // hospeda a interface, sem descer até a caixa de texto: não dá para saber, então cola.
+        if kind.0 == 50033 {
+            let class = element
+                .CurrentClassName()
+                .map(|c| c.to_string())
+                .unwrap_or_default();
+            if class.starts_with("Microsoft.UI.")
+                || class.starts_with("Windows.UI.")
+                || class.contains("DesktopChildSiteBridge")
+                || class.contains("XamlHost")
+            {
+                info!("Focus check: WinUI host pane, can't tell, pasting as usual");
+                return false;
+            }
+        }
         NON_TEXT_TYPES.contains(&kind.0)
     }
 }
