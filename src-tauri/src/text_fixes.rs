@@ -284,6 +284,9 @@ fn read_number(toks: &[Tok], start: usize) -> (Vec<Word>, usize) {
         let mut m = k + 1;
         if toks.get(m).is_some_and(|t| t.kind == Kind::Space) {
             m += 1;
+        } else if matches!(w, Word::Tens(_)) && toks.get(m).is_some_and(|t| t.text == "-") {
+            // "twenty-one", "vinte-e-um" não existe, mas "twenty-one" é como se escreve.
+            m += 1;
         } else {
             break;
         }
@@ -305,6 +308,282 @@ fn read_number(toks: &[Tok], start: usize) -> (Vec<Word>, usize) {
     (words, end)
 }
 
+const EN_WORDS: &[&str] = &[
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+    "twenty",
+    "thirty",
+    "forty",
+    "fifty",
+    "sixty",
+    "seventy",
+    "eighty",
+    "ninety",
+    "hundred",
+    "thousand",
+    "million",
+];
+
+/// Palavras depois de "one" que fazem dele uma quantidade ("one percent", "one hour").
+const ONE_MEASURES: &[&str] = &[
+    "percent", "am", "pm", "o'clock", "dollar", "dollars", "buck", "bucks", "cent", "cents",
+    "second", "seconds", "minute", "minutes", "hour", "hours", "week", "weeks", "month", "months",
+    "year", "years", "mile", "miles", "foot", "feet", "inch", "inches", "yard", "yards", "pound",
+    "pounds", "lb", "lbs", "ton", "tons", "gallon", "gallons", "ounce", "ounces", "degree",
+    "degrees", "k", "x",
+];
+
+/// Palavras antes de "one" que fazem dele um rótulo ("page one").
+const ONE_LABELS: &[&str] = &[
+    "number",
+    "page",
+    "step",
+    "chapter",
+    "version",
+    "option",
+    "room",
+    "unit",
+    "suite",
+    "apartment",
+    "apt",
+    "line",
+    "item",
+    "phase",
+    "level",
+    "grade",
+    "gate",
+    "building",
+    "lot",
+    "bay",
+    "route",
+    "highway",
+    "exit",
+    "floor",
+    "part",
+    "section",
+    "week",
+    "day",
+    "figure",
+    "table",
+    "tier",
+    "plan",
+];
+
+const FRACTION_WORDS: &[&str] = &[
+    "half", "halves", "third", "thirds", "fourth", "fourths", "quarter", "quarters", "fifth",
+    "fifths", "sixth", "sixths", "seventh", "sevenths", "eighth", "eighths", "ninth", "ninths",
+    "tenth", "tenths",
+];
+
+const TIME_BEFORE: &[&str] = &[
+    "at", "by", "around", "before", "after", "until", "till", "from", "to",
+];
+
+fn ordinal_of(word: &str) -> Option<&'static str> {
+    Some(match word {
+        "first" => "1st",
+        "second" => "2nd",
+        "third" => "3rd",
+        "fourth" => "4th",
+        "fifth" => "5th",
+        "sixth" => "6th",
+        "seventh" => "7th",
+        "eighth" => "8th",
+        "ninth" => "9th",
+        _ => return None,
+    })
+}
+
+fn lower_at(toks: &[Tok], i: usize) -> Option<String> {
+    toks.get(i)
+        .filter(|t| t.kind == Kind::Word)
+        .map(|t| t.text.to_lowercase())
+}
+
+fn is_en_number_word(toks: &[Tok], i: usize) -> bool {
+    lower_at(toks, i).is_some_and(|w| EN_WORDS.contains(&w.as_str()))
+}
+
+/// Palavra que vem depois de `end`, separada só por um espaço.
+fn next_word_after(toks: &[Tok], end: usize) -> Option<(String, usize)> {
+    if toks.get(end).is_some_and(|t| t.kind == Kind::Space) {
+        lower_at(toks, end + 1).map(|w| (w, end + 1))
+    } else {
+        None
+    }
+}
+
+fn prev_word_before(toks: &[Tok], start: usize) -> Option<String> {
+    let mut j = start;
+    while j > 0 {
+        j -= 1;
+        if toks[j].kind == Kind::Space {
+            continue;
+        }
+        return lower_at(toks, j);
+    }
+    None
+}
+
+fn original_text(toks: &[Tok], from: usize, to: usize) -> String {
+    toks[from..to].iter().map(|t| t.text.as_str()).collect()
+}
+
+/// Regras extras do inglês (as mesmas do GodSpeak Android): telefones e códigos, anos, horas,
+/// dólares, ordinais, frações e dois números seguidos. Devolve o texto e o próximo token, ou None
+/// para seguir com a conversão comum.
+fn english_extras(toks: &[Tok], i: usize) -> Option<(String, usize)> {
+    if !is_en_number_word(toks, i) {
+        return None;
+    }
+    // Telefone/código: três ou mais dígitos falados em sequência ("five five five one two one two").
+    let digit = |k: usize| -> Option<u64> {
+        match word_at(toks, k) {
+            Some(Word::Unit(n)) if is_en_number_word(toks, k) => Some(n),
+            _ => None,
+        }
+    };
+    if digit(i).is_some() {
+        let mut digits = String::new();
+        let mut k = i;
+        let mut last_end = i;
+        let mut count = 0;
+        while let Some(n) = digit(k) {
+            digits.push_str(&n.to_string());
+            count += 1;
+            last_end = k + 1;
+            if toks.get(k + 1).is_some_and(|t| t.kind == Kind::Space) && digit(k + 2).is_some() {
+                k += 2;
+            } else {
+                break;
+            }
+        }
+        if count >= 3 {
+            return Some((digits, last_end));
+        }
+    }
+
+    let (words, end) = read_number(toks, i);
+    if words.is_empty() {
+        return None;
+    }
+    let value = value_of(&words)?;
+    let plain_single = words.len() == 1;
+
+    // Ordinal: "twenty third" -> 23rd
+    if matches!(words.last(), Some(Word::Tens(_))) {
+        let sep = toks.get(end).map(|t| t.text.as_str());
+        if matches!(sep, Some(" ") | Some("-")) {
+            if let Some(ord) = lower_at(toks, end + 1).and_then(|w| ordinal_of(&w)) {
+                return Some((format!("{}{}", value / 10, ord), end + 2));
+            }
+        }
+    }
+    // Frações ficam por extenso: "one third", "three quarters"
+    if let Some((w, _)) = next_word_after(toks, end) {
+        if FRACTION_WORDS.contains(&w.as_str()) && w != "second" {
+            let (_, wi) = next_word_after(toks, end)?;
+            return Some((original_text(toks, i, wi + 1), wi + 1));
+        }
+        // Dólares: "fifty dollars" -> $50, "five dollars and fifty cents" -> $5.50
+        if w == "dollar" || w == "dollars" {
+            let wi = end + 1;
+            let mut amount = format!("${}", value);
+            let mut next = wi + 1;
+            // "and N cents"
+            if toks.get(next).is_some_and(|t| t.kind == Kind::Space)
+                && lower_at(toks, next + 1).as_deref() == Some("and")
+                && toks.get(next + 2).is_some_and(|t| t.kind == Kind::Space)
+            {
+                let (cw, ce) = read_number(toks, next + 3);
+                if let Some(cents) = value_of(&cw).filter(|c| *c < 100 && !cw.is_empty()) {
+                    if next_word_after(toks, ce).is_some_and(|(x, _)| x == "cent" || x == "cents") {
+                        amount = format!("${}.{:02}", value, cents);
+                        next = ce + 2;
+                    }
+                }
+            }
+            return Some((amount, next));
+        }
+    }
+    // Outro número logo em seguida (ano, hora ou dois números seguidos).
+    if toks.get(end).is_some_and(|t| t.kind == Kind::Space) && is_en_number_word(toks, end + 1) {
+        let (w2, e2) = read_number(toks, end + 1);
+        if let Some(v2) = value_of(&w2).filter(|_| !w2.is_empty()) {
+            let b_plain = !matches!(
+                next_word_after(toks, e2).map(|x| x.0).as_deref(),
+                Some("point") | Some("percent")
+            );
+            if b_plain {
+                // Anos: "nineteen ninety nine", "twenty twenty six"
+                if plain_single && (value == 19 || value == 20) && (10..=99).contains(&v2) {
+                    return Some((format!("{}{}", value, v2), e2));
+                }
+                // Hora: "at seven thirty", "ten fifteen pm"
+                if (1..=12).contains(&value) && (10..=59).contains(&v2) {
+                    let before = prev_word_before(toks, i);
+                    let after = next_word_after(toks, e2).map(|x| x.0);
+                    let by_before = before.as_deref().is_some_and(|b| TIME_BEFORE.contains(&b));
+                    let by_after = matches!(after.as_deref(), Some("am") | Some("pm"));
+                    if by_before || by_after {
+                        return Some((format!("{}:{}", value, v2), e2));
+                    }
+                }
+                // Dois números seguidos: o primeiro fica por extenso, o segundo vira dígito.
+                return Some((format!("{} {}", original_text(toks, i, end), v2), e2));
+            }
+        }
+    }
+    // "one" sozinho: só vira dígito quando é claramente uma quantidade ou rótulo.
+    if words.len() == 1 && value == 1 && matches!(words[0], Word::Unit(1)) {
+        let after = next_word_after(toks, end).map(|x| x.0);
+        let before = prev_word_before(toks, i);
+        let measure = after.as_deref().is_some_and(|a| ONE_MEASURES.contains(&a));
+        let label = before.as_deref().is_some_and(|b| ONE_LABELS.contains(&b));
+        let listed = {
+            let mut a = after.clone();
+            if matches!(
+                a.as_deref(),
+                Some("or") | Some("to") | Some("and") | Some("through")
+            ) {
+                let idx = end + 1 + a.as_ref().map(|x| x.len()).unwrap_or(0) + 1;
+                a = lower_at(toks, idx);
+            }
+            a.as_deref().is_some_and(|x| EN_WORDS.contains(&x))
+                || toks.get(end + 1).is_some_and(|t| {
+                    t.text.chars().all(|c| c.is_ascii_digit()) && !t.text.is_empty()
+                })
+        };
+        if measure || label || listed {
+            // deixa a conversão comum tratar o resto (ex.: "one percent" -> "1%")
+            let digits = "1".to_string();
+            if after.as_deref() == Some("percent") {
+                return Some(("1%".to_string(), end + 2));
+            }
+            return Some((digits, end));
+        }
+    }
+    None
+}
+
 /// Troca números por extenso por dígitos, em inglês e em português. Um "um", "uma" ou "one"
 /// sozinho fica como texto (é artigo ou pronome); dentro de um número maior ("vinte e um") vira dígito.
 pub fn numbers_to_digits(text: &str) -> String {
@@ -315,6 +594,11 @@ pub fn numbers_to_digits(text: &str) -> String {
         if word_at(&toks, i).is_none() {
             out.push_str(&toks[i].text);
             i += 1;
+            continue;
+        }
+        if let Some((text, next)) = english_extras(&toks, i) {
+            out.push_str(&text);
+            i = next;
             continue;
         }
         let (words, end) = read_number(&toks, i);
@@ -414,6 +698,32 @@ mod tests {
         );
         assert_eq!(numbers_to_digits("eu e você"), "eu e você");
         assert_eq!(numbers_to_digits("dois"), "2");
+    }
+
+    #[test]
+    fn english_extras_like_android() {
+        assert_eq!(numbers_to_digits("in nineteen ninety nine"), "in 1999");
+        assert_eq!(numbers_to_digits("twenty twenty six"), "2026");
+        assert_eq!(
+            numbers_to_digits("let's meet at seven thirty"),
+            "let's meet at 7:30"
+        );
+        assert_eq!(
+            numbers_to_digits("call five five five one two one two"),
+            "call 5551212"
+        );
+        assert_eq!(numbers_to_digits("fifty dollars"), "$50");
+        assert_eq!(numbers_to_digits("five dollars and fifty cents"), "$5.50");
+        assert_eq!(numbers_to_digits("the twenty third"), "the 23rd");
+        assert_eq!(numbers_to_digits("twenty-one"), "21");
+        assert_eq!(numbers_to_digits("one third"), "one third");
+        assert_eq!(
+            numbers_to_digits("two twelve inch pipes"),
+            "two 12 inch pipes"
+        );
+        assert_eq!(numbers_to_digits("page one"), "page 1");
+        assert_eq!(numbers_to_digits("one percent"), "1%");
+        assert_eq!(numbers_to_digits("this one is good"), "this one is good");
     }
 
     #[test]
