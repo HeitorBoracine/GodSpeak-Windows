@@ -6,6 +6,7 @@ import { listen } from "@tauri-apps/api/event";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { arch, platform } from "@tauri-apps/plugin-os";
 import { ProgressBar } from "../shared";
+import { Button } from "../ui/Button";
 import { useSettings } from "../../hooks/useSettings";
 import { commands } from "../../bindings";
 import {
@@ -15,9 +16,17 @@ import {
 
 interface UpdateCheckerProps {
   className?: string;
+  /** "inline": texto clicável do rodapé. "button": botão (aba Sobre). */
+  variant?: "inline" | "button";
+  /** Só uma instância deve reagir ao evento "check-for-updates" (a do rodapé). */
+  listenToEvents?: boolean;
 }
 
-const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
+const UpdateChecker: React.FC<UpdateCheckerProps> = ({
+  className = "",
+  variant = "inline",
+  listenToEvents = true,
+}) => {
   const { t } = useTranslation();
   // Update checking state
   const [isChecking, setIsChecking] = useState(false);
@@ -64,15 +73,17 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
     checkForUpdates();
 
     // Listen for update check events
-    const updateUnlisten = listen("check-for-updates", () => {
-      handleManualUpdateCheck();
-    });
+    const updateUnlisten = listenToEvents
+      ? listen("check-for-updates", () => {
+          handleManualUpdateCheck();
+        })
+      : null;
 
     return () => {
       if (upToDateTimeoutRef.current) {
         clearTimeout(upToDateTimeoutRef.current);
       }
-      updateUnlisten.then((fn) => fn());
+      updateUnlisten?.then((fn) => fn());
     };
   }, [settingsLoaded, updateChecksEnabled]);
 
@@ -242,7 +253,16 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
         </div>
       )}
       <div className={`flex items-center gap-3 ${className}`}>
-        {isUpdateClickable ? (
+        {variant === "button" ? (
+          <Button
+            variant={updateAvailable ? "primary" : "secondary"}
+            size="md"
+            onClick={getUpdateStatusAction()}
+            disabled={isUpdateDisabled || (!updateAvailable && showUpToDate)}
+          >
+            {getUpdateStatusText()}
+          </Button>
+        ) : isUpdateClickable ? (
           <button
             onClick={getUpdateStatusAction()}
             disabled={isUpdateDisabled}
