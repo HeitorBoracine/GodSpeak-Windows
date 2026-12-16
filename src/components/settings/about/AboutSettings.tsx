@@ -43,7 +43,7 @@ export const AboutSettings: React.FC = () => {
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line i18next/no-literal-string */}
             <span className="text-sm font-mono">v{version}</span>
-            <UpdateChecker variant="button" listenToEvents={false} />
+            <UpdateChecker variant="button" isPrimary={false} />
           </div>
         </SettingContainer>
 

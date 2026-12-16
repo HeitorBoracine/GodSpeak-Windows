@@ -1,44 +1,37 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { check } from "@tauri-apps/plugin-updater";
-import { relaunch } from "@tauri-apps/plugin-process";
 import { listen } from "@tauri-apps/api/event";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { arch, platform } from "@tauri-apps/plugin-os";
 import { ProgressBar } from "../shared";
 import { Button } from "../ui/Button";
 import { useSettings } from "../../hooks/useSettings";
-import { commands } from "../../bindings";
-import {
-  resolvePortableInstallerUrl,
-  PORTABLE_RELEASES_URL,
-} from "./portableInstaller";
+import { useUpdateStore } from "../../stores/updateStore";
+import { PORTABLE_RELEASES_URL } from "./portableInstaller";
 
 interface UpdateCheckerProps {
   className?: string;
   /** "inline": texto clicável do rodapé. "button": botão (aba Sobre). */
   variant?: "inline" | "button";
-  /** Só uma instância deve reagir ao evento "check-for-updates" (a do rodapé). */
-  listenToEvents?: boolean;
+  /**
+   * Só a instância do rodapé (sempre montada) faz a verificação ao abrir o app e reage ao evento
+   * "check-for-updates". A do botão em Sobre só mostra e dispara o estado compartilhado.
+   */
+  isPrimary?: boolean;
 }
+
+// A verificação de um app que já foi checado nesta sessão não se repete ao reabrir uma tela.
+let startupCheckDone = false;
 
 const UpdateChecker: React.FC<UpdateCheckerProps> = ({
   className = "",
   variant = "inline",
-  listenToEvents = true,
+  isPrimary = true,
 }) => {
   const { t } = useTranslation();
-  // Update checking state
-  const [isChecking, setIsChecking] = useState(false);
-  const [updateAvailable, setUpdateAvailable] = useState(false);
-  const [isInstalling, setIsInstalling] = useState(false);
-  const [downloadProgress, setDownloadProgress] = useState(0);
-  const [showUpToDate, setShowUpToDate] = useState(false);
+  const { status, progress, portableInstallerUrl, checkNow, install } =
+    useUpdateStore();
   const [showPortableUpdateDialog, setShowPortableUpdateDialog] =
     useState(false);
-  const [portableInstallerUrl, setPortableInstallerUrl] = useState<string>(
-    PORTABLE_RELEASES_URL,
-  );
 
   const { settings, isLoading, updateChecksLocked } = useSettings();
   // Wait for the lock state too (null = not loaded yet), otherwise the first
@@ -51,134 +44,33 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({
   const updateChecksEnabled =
     (settings?.update_checks_enabled ?? false) && updateChecksLocked === false;
 
-  const upToDateTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const isManualCheckRef = useRef(false);
-  const downloadedBytesRef = useRef(0);
-  const contentLengthRef = useRef(0);
-
   useEffect(() => {
-    // Wait for settings to load before doing anything
-    if (!settingsLoaded) return;
-
-    if (!updateChecksEnabled) {
-      if (upToDateTimeoutRef.current) {
-        clearTimeout(upToDateTimeoutRef.current);
-      }
-      setIsChecking(false);
-      setUpdateAvailable(false);
-      setShowUpToDate(false);
-      return;
+    if (!isPrimary || !settingsLoaded || !updateChecksEnabled) return;
+    if (!startupCheckDone) {
+      startupCheckDone = true;
+      void checkNow(false);
     }
-
-    checkForUpdates();
-
-    // Listen for update check events
-    const updateUnlisten = listenToEvents
-      ? listen("check-for-updates", () => {
-          handleManualUpdateCheck();
-        })
-      : null;
-
+    const unlisten = listen("check-for-updates", () => {
+      void checkNow(true);
+    });
     return () => {
-      if (upToDateTimeoutRef.current) {
-        clearTimeout(upToDateTimeoutRef.current);
-      }
-      updateUnlisten?.then((fn) => fn());
+      unlisten.then((fn) => fn());
     };
-  }, [settingsLoaded, updateChecksEnabled]);
+  }, [isPrimary, settingsLoaded, updateChecksEnabled, checkNow]);
 
-  // Update checking functions
-  const checkForUpdates = async () => {
-    if (!updateChecksEnabled || isChecking) return;
-
-    try {
-      setIsChecking(true);
-      const update = await check();
-
-      if (update) {
-        setUpdateAvailable(true);
-        setShowUpToDate(false);
-        // Portable installs can't self-update in place — the manual dialog links
-        // straight at the matching installer from this manifest instead.
-        setPortableInstallerUrl(
-          resolvePortableInstallerUrl(update.rawJson, platform(), arch()),
-        );
-      } else {
-        setUpdateAvailable(false);
-
-        if (isManualCheckRef.current) {
-          setShowUpToDate(true);
-          if (upToDateTimeoutRef.current) {
-            clearTimeout(upToDateTimeoutRef.current);
-          }
-          upToDateTimeoutRef.current = setTimeout(() => {
-            setShowUpToDate(false);
-          }, 3000);
-        }
-      }
-    } catch (error) {
-      console.error("Failed to check for updates:", error);
-    } finally {
-      setIsChecking(false);
-      isManualCheckRef.current = false;
-    }
-  };
+  const isChecking = status === "checking";
+  const isInstalling = status === "installing";
+  const updateAvailable = status === "available";
+  const showUpToDate = status === "upToDate";
+  const downloadProgress = progress;
 
   const handleManualUpdateCheck = () => {
-    if (!updateChecksEnabled) return;
-    isManualCheckRef.current = true;
-    checkForUpdates();
+    if (updateChecksEnabled) void checkNow(true);
   };
 
   const installUpdate = async () => {
     if (!updateChecksEnabled) return;
-
-    const portable = await commands.isPortable();
-    if (portable) {
-      setShowPortableUpdateDialog(true);
-      return;
-    }
-
-    try {
-      setIsInstalling(true);
-      setDownloadProgress(0);
-      downloadedBytesRef.current = 0;
-      contentLengthRef.current = 0;
-      const update = await check();
-
-      if (!update) {
-        console.log("No update available during install attempt");
-        return;
-      }
-
-      await update.downloadAndInstall((event) => {
-        switch (event.event) {
-          case "Started":
-            downloadedBytesRef.current = 0;
-            contentLengthRef.current = event.data.contentLength ?? 0;
-            break;
-          case "Progress":
-            downloadedBytesRef.current += event.data.chunkLength;
-            const progress =
-              contentLengthRef.current > 0
-                ? Math.round(
-                    (downloadedBytesRef.current / contentLengthRef.current) *
-                      100,
-                  )
-                : 0;
-            setDownloadProgress(Math.min(progress, 100));
-            break;
-        }
-      });
-      await relaunch();
-    } catch (error) {
-      console.error("Failed to install update:", error);
-    } finally {
-      setIsInstalling(false);
-      setDownloadProgress(0);
-      downloadedBytesRef.current = 0;
-      contentLengthRef.current = 0;
-    }
+    if ((await install()) === "portable") setShowPortableUpdateDialog(true);
   };
 
   // Update status functions
