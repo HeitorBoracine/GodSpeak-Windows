@@ -180,7 +180,7 @@ Function PageInstallType
     Abort
   ${EndIf}
 
-  !insertmacro MUI_HEADER_TEXT "Choose Install Type" "Select how you want to install ${PRODUCTNAME}."
+  !insertmacro MUI_HEADER_TEXT "$(gsInstTypeTitle)" "$(gsInstTypeSub)"
 
   nsDialogs::Create 1018
   Pop $0
@@ -188,19 +188,19 @@ Function PageInstallType
     Abort
   ${EndIf}
 
-  ${NSD_CreateLabel} 0 0 100% 24u "Choose whether to perform a normal installation or a portable installation."
+  ${NSD_CreateLabel} 0 0 100% 24u "$(gsInstTypeInfo)"
   Pop $0
 
-  ${NSD_CreateRadioButton} 30u 35u -30u 12u "Normal Installation (recommended)"
+  ${NSD_CreateRadioButton} 30u 35u -30u 12u "$(gsNormal)"
   Pop $InstallTypeRadioNormal
 
-  ${NSD_CreateLabel} 44u 49u -44u 20u "Installs to your system with Start Menu shortcuts, uninstaller, and auto-update support."
+  ${NSD_CreateLabel} 44u 49u -44u 20u "$(gsNormalDesc)"
   Pop $0
 
-  ${NSD_CreateRadioButton} 30u 75u -30u 12u "Portable Installation"
+  ${NSD_CreateRadioButton} 30u 75u -30u 12u "$(gsPortable)"
   Pop $InstallTypeRadioPortable
 
-  ${NSD_CreateLabel} 44u 89u -44u 20u "Self-contained folder with no registry changes, shortcuts, or uninstaller. Data stored next to the app."
+  ${NSD_CreateLabel} 44u 89u -44u 20u "$(gsPortableDesc)"
   Pop $0
 
   ; Pre-select based on current state
@@ -530,6 +530,22 @@ FunctionEnd
 {{#each language_files}}
   !include "{{this}}"
 {{/each}}
+
+; GodSpeak: textos da página de tipo de instalação (idioma segue o do sistema)
+LangString gsInstTypeTitle ${LANG_ENGLISH} "Choose Install Type"
+LangString gsInstTypeSub ${LANG_ENGLISH} "Select how you want to install ${PRODUCTNAME}."
+LangString gsInstTypeInfo ${LANG_ENGLISH} "Choose whether to perform a normal installation or a portable installation."
+LangString gsNormal ${LANG_ENGLISH} "Normal Installation (recommended)"
+LangString gsNormalDesc ${LANG_ENGLISH} "Installs to your system with Start Menu shortcuts, uninstaller, and auto-update support."
+LangString gsPortable ${LANG_ENGLISH} "Portable Installation"
+LangString gsPortableDesc ${LANG_ENGLISH} "Self-contained folder with no registry changes, shortcuts, or uninstaller. Data stored next to the app."
+LangString gsInstTypeTitle ${LANG_PORTUGUESEBR} "Escolha o tipo de instalação"
+LangString gsInstTypeSub ${LANG_PORTUGUESEBR} "Selecione como deseja instalar o ${PRODUCTNAME}."
+LangString gsInstTypeInfo ${LANG_PORTUGUESEBR} "Escolha entre uma instalação normal ou uma instalação portátil."
+LangString gsNormal ${LANG_PORTUGUESEBR} "Instalação normal (recomendada)"
+LangString gsNormalDesc ${LANG_PORTUGUESEBR} "Instala no sistema com atalhos no Menu Iniciar, desinstalador e atualização automática."
+LangString gsPortable ${LANG_PORTUGUESEBR} "Instalação portátil"
+LangString gsPortableDesc ${LANG_PORTUGUESEBR} "Pasta independente, sem alterações no registro, atalhos ou desinstalador. Os dados ficam ao lado do aplicativo."
 
 Function .onInit
   ${GetOptions} $CMDLINE "/P" $PassiveMode
