@@ -797,6 +797,8 @@ Section Install
 
     ; Save $INSTDIR in registry for future installations
     WriteRegStr SHCTX "${MANUPRODUCTKEY}" "" $INSTDIR
+    ; GodSpeak: grava o idioma do instalador para o desinstalador usar o mesmo
+    WriteRegStr HKCU "${MANUPRODUCTKEY}" "Installer Language" "$LANGUAGE"
 
     !if "${INSTALLMODE}" == "both"
       ; Save install mode to be selected by default for the next installation such as updating
