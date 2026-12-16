@@ -54,6 +54,163 @@ fn split_rule(line: &str) -> Option<(&str, &str)> {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Vocabulário: troca palavras parecidas com as da lista (mesmo algoritmo do GodSpeak Android)
+// ---------------------------------------------------------------------------------------------
+
+/// Nível de sensibilidade a partir do limiar guardado nas configurações (a tela guarda 0,01 =
+/// desligado, 0,10 = conservador, 0,18 = equilibrado, 0,30 = agressivo). None = desligado.
+pub fn fuzzy_level_from_threshold(threshold: f64) -> Option<usize> {
+    if threshold <= 0.02 {
+        None
+    } else if threshold <= 0.14 {
+        Some(0)
+    } else if threshold <= 0.24 {
+        Some(1)
+    } else {
+        Some(2)
+    }
+}
+
+const FUZZY_RATIOS: [f64; 3] = [0.16, 0.26, 0.34];
+
+fn strip_accent(c: char) -> char {
+    match c {
+        'á' | 'à' | 'â' | 'ã' | 'ä' | 'å' => 'a',
+        'é' | 'è' | 'ê' | 'ë' => 'e',
+        'í' | 'ì' | 'î' | 'ï' => 'i',
+        'ó' | 'ò' | 'ô' | 'õ' | 'ö' => 'o',
+        'ú' | 'ù' | 'û' | 'ü' => 'u',
+        'ñ' => 'n',
+        'ç' => 's',
+        other => other,
+    }
+}
+
+/// Escrita reduzida para comparar: sem acento, sem pontuação e com letras de som parecido unificadas
+/// (c/k/qu, ph/f, y/i, z/s...).
+fn fold(s: &str) -> String {
+    let lower: String = s
+        .to_lowercase()
+        .chars()
+        .map(strip_accent)
+        .filter(|c| c.is_alphanumeric())
+        .collect();
+    let x = lower
+        .replace("ph", "f")
+        .replace("th", "t")
+        .replace("ck", "k")
+        .replace("qu", "k")
+        .replace('q', "k")
+        .replace("sh", "x")
+        .replace("ch", "x");
+    let chars: Vec<char> = x.chars().collect();
+    let mut out = String::with_capacity(chars.len());
+    let mut last: Option<char> = None;
+    for (i, &c) in chars.iter().enumerate() {
+        let mapped = match c {
+            'c' => {
+                if matches!(chars.get(i + 1), Some('e') | Some('i') | Some('y')) {
+                    's'
+                } else {
+                    'k'
+                }
+            }
+            'y' => 'i',
+            'w' => 'u',
+            'z' => 's',
+            'h' => continue,
+            other => other,
+        };
+        // Letras repetidas contam como uma só ("ss", "ll").
+        if last != Some(mapped) {
+            out.push(mapped);
+            last = Some(mapped);
+        }
+    }
+    out
+}
+
+/// Distância de edição, parando cedo quando já passou do limite.
+fn bounded_distance(a: &[char], b: &[char], limit: usize) -> usize {
+    let mut prev: Vec<usize> = (0..=b.len()).collect();
+    for i in 1..=a.len() {
+        let mut cur = vec![0usize; b.len() + 1];
+        cur[0] = i;
+        let mut row_min = cur[0];
+        for j in 1..=b.len() {
+            let cost = if a[i - 1] == b[j - 1] { 0 } else { 1 };
+            cur[j] = (prev[j] + 1).min(cur[j - 1] + 1).min(prev[j - 1] + cost);
+            row_min = row_min.min(cur[j]);
+        }
+        if row_min > limit {
+            return limit + 1;
+        }
+        prev = cur;
+    }
+    prev[b.len()]
+}
+
+fn fuzzy_matches(w: &str, t: &str, allowed: usize) -> bool {
+    if w == t {
+        return true;
+    }
+    let (wc, tc): (Vec<char>, Vec<char>) = (w.chars().collect(), t.chars().collect());
+    if allowed == 0 || tc.len() < 5 || wc.len() < 4 {
+        return false;
+    }
+    if wc[0] != tc[0] || wc.len().abs_diff(tc.len()) > allowed {
+        return false;
+    }
+    bounded_distance(&wc, &tc, allowed) <= allowed
+}
+
+/// Troca palavras do texto parecidas (pela escrita, não pelo som) com as da lista pela grafia da lista.
+/// `level`: 0 conservador, 1 equilibrado, 2 agressivo.
+pub fn apply_vocabulary(text: &str, terms: &[String], level: usize) -> String {
+    if terms.is_empty() || text.trim().is_empty() {
+        return text.to_string();
+    }
+    let word_re = Regex::new(r"[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*").expect("regex");
+    let mut out = text.to_string();
+    for term in terms {
+        let term = term.trim();
+        let n = term.split_whitespace().count().clamp(1, 4);
+        let t_norm = fold(term);
+        if t_norm.is_empty() {
+            continue;
+        }
+        let allowed = (t_norm.chars().count() as f64 * FUZZY_RATIOS[level.min(2)]) as usize;
+        let tokens: Vec<(usize, usize)> = word_re
+            .find_iter(&out)
+            .map(|m| (m.start(), m.end()))
+            .collect();
+        let mut edits: Vec<(usize, usize)> = Vec::new();
+        let mut i = 0;
+        while i + n <= tokens.len() {
+            // As palavras da janela têm de estar separadas só por espaço (nada de vírgula no meio).
+            let contiguous =
+                (i..i + n - 1).all(|k| out[tokens[k].1..tokens[k + 1].0].trim().is_empty());
+            if !contiguous {
+                i += 1;
+                continue;
+            }
+            let (from, to) = (tokens[i].0, tokens[i + n - 1].1);
+            let window = &out[from..to];
+            if window != term && fuzzy_matches(&fold(window), &t_norm, allowed) {
+                edits.push((from, to));
+                i += n;
+            } else {
+                i += 1;
+            }
+        }
+        for (from, to) in edits.into_iter().rev() {
+            out.replace_range(from..to, term);
+        }
+    }
+    out
+}
+
+// ---------------------------------------------------------------------------------------------
 // Números por extenso -> dígitos
 // ---------------------------------------------------------------------------------------------
 
@@ -724,6 +881,25 @@ mod tests {
         assert_eq!(numbers_to_digits("page one"), "page 1");
         assert_eq!(numbers_to_digits("one percent"), "1%");
         assert_eq!(numbers_to_digits("this one is good"), "this one is good");
+    }
+
+    #[test]
+    fn vocabulary_fuzzy_like_android() {
+        let terms = vec!["Claude Code".to_string(), "GodSpeak".to_string()];
+        assert_eq!(
+            apply_vocabulary("use o cloud code agora", &terms, 1),
+            "use o Claude Code agora"
+        );
+        assert_eq!(
+            apply_vocabulary("o godspeek é bom", &terms, 1),
+            "o GodSpeak é bom"
+        );
+        // vírgula no meio impede juntar palavras
+        assert_eq!(apply_vocabulary("cloud, code", &terms, 1), "cloud, code");
+        assert_eq!(apply_vocabulary("nuvem", &terms, 1), "nuvem");
+        assert_eq!(fuzzy_level_from_threshold(0.01), None);
+        assert_eq!(fuzzy_level_from_threshold(0.18), Some(1));
+        assert_eq!(fuzzy_level_from_threshold(0.3), Some(2));
     }
 
     #[test]

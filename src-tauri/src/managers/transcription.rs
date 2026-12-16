@@ -1,7 +1,7 @@
 use crate::audio_toolkit::chunking;
 use crate::audio_toolkit::{
-    apply_custom_words, detect_output_language, normalize_transcription_output,
-    remove_filler_words, OutputLanguageEvidence,
+    detect_output_language, normalize_transcription_output, remove_filler_words,
+    OutputLanguageEvidence,
 };
 use crate::chinese_script::{chinese_variety_for_text, convert_chinese_script};
 use crate::engine_supervisor::{
@@ -1746,11 +1746,14 @@ fn post_process_transcription_text(
         };
 
         let corrected = if !settings.custom_words.is_empty() && !custom_words_already_prompted {
-            apply_custom_words(
-                &raw,
-                &settings.custom_words,
-                settings.word_correction_threshold,
-            )
+            // Mesmo algoritmo do GodSpeak Android (comparação pela escrita, 3 níveis).
+            match crate::text_fixes::fuzzy_level_from_threshold(settings.word_correction_threshold)
+            {
+                Some(level) => {
+                    crate::text_fixes::apply_vocabulary(&raw, &settings.custom_words, level)
+                }
+                None => raw,
+            }
         } else {
             raw
         };
