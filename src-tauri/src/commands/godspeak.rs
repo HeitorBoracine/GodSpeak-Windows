@@ -15,6 +15,7 @@ const GODSPEAK_KEYS: &[&str] = &[
     "post_process_same_account",
     "learn_corrections",
     "copy_when_no_field",
+    "post_process_fallback",
 ];
 
 /// Muda uma opção do GodSpeak. `value_json` é o valor em JSON (por exemplo `"cloud"` ou `["chrome.exe"]`).
@@ -79,23 +80,43 @@ pub async fn test_post_process_account(app: AppHandle) -> Result<String, String>
         return Err(format!("@cloud.missingKey|{}", provider.label));
     }
     let disable_reasoning = matches!(provider.id.as_str(), "custom" | "openrouter");
-    match crate::llm_client::send_chat_completion(
-        &provider,
-        key,
-        &model,
-        "Reply with only the word: ok".to_string(),
-        disable_reasoning,
-    )
-    .await
-    {
-        Ok(Some(text)) => Ok(format!(
-            "@cloud.testReply|{}|{}",
-            provider.label,
-            text.trim()
-        )),
-        Ok(None) => Err(format!("@cloud.noText|{}", provider.label)),
-        Err(e) => Err(e.to_string()),
+    // Com o modelo reserva ligado, o teste também revezia: o que importa é saber se a limpeza funciona.
+    let candidates = crate::post_process_fallback::candidates(&settings, &provider.id, &model);
+    let mut first_error: Option<String> = None;
+    for (index, candidate) in candidates.iter().enumerate() {
+        match crate::llm_client::send_chat_completion(
+            &provider,
+            key.clone(),
+            candidate,
+            "Reply with only the word: ok".to_string(),
+            disable_reasoning,
+        )
+        .await
+        {
+            Ok(Some(text)) => {
+                return Ok(if index == 0 {
+                    format!("@cloud.testReply|{}|{}", provider.label, text.trim())
+                } else {
+                    format!("@cloud.testFallback|{}|{}", model, candidate)
+                });
+            }
+            Ok(None) => return Err(format!("@cloud.noText|{}", provider.label)),
+            Err(e) => {
+                if !crate::post_process_fallback::should_try_next(&e) {
+                    return Err(crate::post_process_fallback::explain_error(&e, candidate));
+                }
+                crate::post_process_fallback::note_failure(candidate, &e);
+                if first_error.is_none() {
+                    first_error = Some(crate::post_process_fallback::explain_error(&e, candidate));
+                }
+            }
+        }
     }
+    Err(if candidates.len() > 1 {
+        format!("@cloud.allModelsFailed|{}", candidates.len())
+    } else {
+        first_error.unwrap_or_else(|| format!("@cloud.noText|{}", provider.label))
+    })
 }
 
 /// Programas com janela aberta agora (nomes dos .exe), para escolher em quais a limpeza vale.

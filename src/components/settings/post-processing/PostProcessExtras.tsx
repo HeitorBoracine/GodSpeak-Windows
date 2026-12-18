@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { commands } from "@/bindings";
 import { Dropdown, SettingContainer } from "@/components/ui";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { Button } from "../../ui/Button";
 import { Input } from "../../ui/Input";
 import { useSettings } from "../../../hooks/useSettings";
@@ -10,7 +11,7 @@ import { formatBackendMessage } from "@/lib/backendMessage";
 /** GodSpeak: teste da conta da limpeza e regra "em quais programas a limpeza vale". */
 export const PostProcessExtras: React.FC = () => {
   const { t } = useTranslation();
-  const { settings, updateSetting } = useSettings();
+  const { settings, updateSetting, isUpdating } = useSettings();
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(
     null,
@@ -57,6 +58,16 @@ export const PostProcessExtras: React.FC = () => {
           </span>
         )}
       </div>
+
+      <ToggleSwitch
+        checked={settings.post_process_fallback ?? true}
+        onChange={(value) => updateSetting("post_process_fallback", value)}
+        isUpdating={isUpdating("post_process_fallback")}
+        label={t("settings.postProcessing.fallback.title")}
+        description={t("settings.postProcessing.fallback.description")}
+        descriptionMode="tooltip"
+        grouped={true}
+      />
 
       <SettingContainer
         title={t("settings.postProcessing.apps.title")}

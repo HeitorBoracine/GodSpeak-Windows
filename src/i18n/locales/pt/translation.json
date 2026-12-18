@@ -680,8 +680,8 @@
         },
         "model": {
           "title": "Modelo",
-          "descriptionCustom": "Forneça o identificador do modelo esperado pelo seu endpoint personalizado.",
-          "descriptionDefault": "Escolha um modelo exposto pelo provedor selecionado.",
+          "descriptionCustom": "Forneça o identificador do modelo esperado pelo seu endpoint personalizado. Se a opção \"Tentar outros modelos se o limite acabar\" estiver ligada e o modelo bater o limite, o GodSpeak tenta os próximos automaticamente.",
+          "descriptionDefault": "Escolha um modelo exposto pelo provedor selecionado. Se a opção \"Tentar outros modelos se o limite acabar\" estiver ligada e o modelo bater o limite, o GodSpeak tenta os próximos automaticamente.",
           "placeholderWithOptions": "Buscar ou selecionar um modelo",
           "placeholderNoOptions": "Digite o nome de um modelo",
           "refreshModels": "Atualizar modelos"
@@ -710,6 +710,10 @@
         "createFirst": "Clique em 'Criar Novo Prompt' acima para criar seu primeiro prompt de pós-processamento."
       },
       "test": "Testar limpeza",
+      "fallback": {
+        "title": "Tentar outros modelos se o limite acabar",
+        "description": "Se o modelo escolhido bater o limite do provedor (ou estiver fora do ar), o GodSpeak tenta sozinho os próximos modelos da lista, em ordem, antes de desistir. Só depois de tentar todos é que ele cola o texto sem limpar e avisa o motivo.\n\nHoje a lista vale para a Groq, onde cada modelo tem a sua própria cota por dia. Desligue se preferir que, ao bater o limite, ele não tente mais nada."
+      },
       "apps": {
         "title": "Em quais programas limpar",
         "description": "Escolha em quais programas a limpeza com IA roda. O programa é o que estava em primeiro plano quando você começou a ditar.\n\nTodos os programas: a limpeza vale em qualquer lugar.\n\nSó nos listados: a limpeza só roda quando o texto vai para um programa da lista.\n\nTodos, menos os listados: a limpeza roda em todo lugar, exceto nos programas da lista.\n\nEnquanto a IA trabalha, aperte o atalho do ditado de novo para pular a limpeza e receber a transcrição sem limpar na hora.",
@@ -1119,7 +1123,18 @@
       "noProvider": "Nenhum provedor escolhido.",
       "testOk": "{{arg0}} respondeu (modelo {{arg1}}).",
       "testReply": "{{arg0}} respondeu: {{arg1}}",
-      "noText": "{{arg0}} não devolveu texto."
+      "noText": "{{arg0}} não devolveu texto.",
+      "rateLimitDay": "O limite diário do modelo {{arg0}} acabou. Ele libera de novo em cerca de {{arg1}}.",
+      "rateLimitDayNoWait": "O limite diário do modelo {{arg0}} acabou. Tente de novo mais tarde.",
+      "rateLimitMinute": "O modelo {{arg0}} recebeu pedidos demais em pouco tempo. Tente de novo em {{arg1}}.",
+      "rateLimitMinuteNoWait": "O modelo {{arg0}} recebeu pedidos demais em pouco tempo. Tente de novo em instantes.",
+      "rateLimit": "O limite de uso do modelo {{arg0}} foi atingido. Tente de novo em {{arg1}}.",
+      "rateLimitNoWait": "O limite de uso do modelo {{arg0}} foi atingido. Tente de novo mais tarde.",
+      "invalidKey": "A chave de API foi recusada. Confira se ela está correta.",
+      "modelNotFound": "O modelo {{arg0}} não existe ou a sua conta não tem acesso a ele.",
+      "serverBusy": "O provedor está sobrecarregado ou fora do ar para o modelo {{arg0}}. Tente de novo em instantes.",
+      "allModelsFailed": "Os {{arg0}} modelos tentados bateram o limite ou estão indisponíveis. Tente de novo em alguns minutos.",
+      "testFallback": "O modelo {{arg0}} está no limite, mas a limpeza funcionou com {{arg1}} (modelo reserva automático)."
     },
     "copiedNoFieldTitle": "Copiado (sem campo de texto)",
     "copiedNoField": "Nenhum campo de texto estava em foco, então o texto foi copiado. É só colar (Ctrl+V) onde quiser."

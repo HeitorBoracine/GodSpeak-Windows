@@ -114,6 +114,11 @@ const settingUpdaters: {
     commands.updateGodspeakSetting("numbers_to_digits", JSON.stringify(value)),
   copy_when_no_field: (value) =>
     commands.updateGodspeakSetting("copy_when_no_field", JSON.stringify(value)),
+  post_process_fallback: (value) =>
+    commands.updateGodspeakSetting(
+      "post_process_fallback",
+      JSON.stringify(value),
+    ),
   learn_corrections: (value) =>
     commands.updateGodspeakSetting("learn_corrections", JSON.stringify(value)),
   post_process_same_account: (value) =>

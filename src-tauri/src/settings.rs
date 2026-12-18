@@ -609,6 +609,10 @@ pub struct AppSettings {
     /// instead of pasting into nothing (like the Android app).
     #[serde(default = "default_copy_when_no_field")]
     pub copy_when_no_field: bool,
+    /// When the chosen cleanup model hits its limit (or is unavailable), try the
+    /// next models of the provider instead of pasting the text uncleaned.
+    #[serde(default = "default_post_process_fallback")]
+    pub post_process_fallback: bool,
 }
 
 /// The speech-to-text engine.
@@ -675,6 +679,10 @@ fn default_hold_threshold_ms() -> u64 {
 }
 
 fn default_copy_when_no_field() -> bool {
+    true
+}
+
+fn default_post_process_fallback() -> bool {
     true
 }
 
@@ -1248,6 +1256,7 @@ pub fn get_default_settings() -> AppSettings {
         post_process_same_account: true,
         learn_corrections: false,
         copy_when_no_field: true,
+        post_process_fallback: true,
     }
 }
 

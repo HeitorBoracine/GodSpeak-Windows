@@ -1263,7 +1263,12 @@ learn_corrections?: boolean;
  * With no text field in focus, leave the dictated text in the clipboard
  * instead of pasting into nothing (like the Android app).
  */
-copy_when_no_field?: boolean }
+copy_when_no_field?: boolean, 
+/**
+ * When the chosen cleanup model hits its limit (or is unavailable), try the
+ * next models of the provider instead of pasting the text uncleaned.
+ */
+post_process_fallback?: boolean }
 export type AudioDevice = { index: string; name: string; is_default: boolean }
 export type AutoSubmitKey = "enter" | "ctrl_enter" | "cmd_enter"
 export type AutoUnavailableReason = 

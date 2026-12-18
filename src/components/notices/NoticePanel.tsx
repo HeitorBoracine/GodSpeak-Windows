@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import type { NoticeLevel } from "@/bindings";
 import { NoticeBadgeIcon } from "@/components/icons/NoticeBadgeIcon";
 import { noticeDisplay } from "@/lib/notices";
+import { formatBackendMessage } from "@/lib/backendMessage";
 import { type LocalNotice, useNoticeStore } from "@/stores/noticeStore";
 
 // Longer than a usual toast: a notice can carry a raw error worth reading.
@@ -141,7 +142,9 @@ export const NoticePanel: React.FC = () => {
           level: notice.level,
           title: t(title),
           explanation: explanation?.(t),
-          detail: notice.detail,
+          detail: notice.detail
+            ? formatBackendMessage(t, notice.detail)
+            : notice.detail,
           onDismiss: () => dismiss(notice),
         };
       }),

@@ -16,7 +16,7 @@ use crate::utils::{
     self, show_processing_overlay, show_recording_overlay, show_transcribing_overlay,
 };
 use crate::TranscriptionCoordinator;
-use log::{debug, error, warn};
+use log::{debug, error, info, warn};
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -295,6 +295,22 @@ enum PostProcessOutcome {
     /// The user asked for it, but it couldn't run or produced nothing, so the
     /// transcript goes out as it is.
     Failed,
+    /// Like `Failed`, with the reason as a code the screen can translate
+    /// (see `post_process_fallback::explain_error`).
+    FailedWith(String),
+    /// Internal: this model's provider asked for another model (limit reached or
+    /// unavailable). Carries the raw error. Never leaves `post_process_transcription`.
+    Retry(String),
+}
+
+/// The error of one attempt: the next model is tried when the provider asked for it,
+/// otherwise the attempt ends with the reason explained.
+fn attempt_failure(error: String, model: &str) -> PostProcessOutcome {
+    if crate::post_process_fallback::should_try_next(&error) {
+        PostProcessOutcome::Retry(error)
+    } else {
+        PostProcessOutcome::FailedWith(crate::post_process_fallback::explain_error(&error, model))
+    }
 }
 
 async fn post_process_transcription(
@@ -313,20 +329,72 @@ async fn post_process_transcription(
             return PostProcessOutcome::Failed;
         }
     };
-
-    let model = settings
+    let selected_model = settings
         .post_process_models
         .get(&provider.id)
         .cloned()
         .unwrap_or_default();
-
-    if model.trim().is_empty() {
+    if selected_model.trim().is_empty() {
         debug!(
             "Post-processing skipped because provider '{}' has no model configured",
             provider.id
         );
         return PostProcessOutcome::Failed;
     }
+
+    // The chosen model first; if its limit is reached (or it is down), the
+    // reserve models of the provider, in order (when the option is on).
+    let candidates =
+        crate::post_process_fallback::candidates(settings, &provider.id, &selected_model);
+    let mut first_error: Option<String> = None;
+    let tried = candidates.len();
+    for (index, model) in candidates.iter().enumerate() {
+        match post_process_attempt(settings, &provider, model, transcription).await {
+            PostProcessOutcome::Retry(error) => {
+                warn!(
+                    "Post-processing with model '{}' failed ({}); {}",
+                    model,
+                    error,
+                    if index + 1 < tried {
+                        "trying the next model"
+                    } else {
+                        "no model left to try"
+                    }
+                );
+                crate::post_process_fallback::note_failure(model, &error);
+                if first_error.is_none() {
+                    first_error = Some(crate::post_process_fallback::explain_error(&error, model));
+                }
+            }
+            outcome => {
+                if index > 0 {
+                    info!(
+                        "Post-processing worked with reserve model '{}' (selected: '{}')",
+                        model, selected_model
+                    );
+                }
+                return outcome;
+            }
+        }
+    }
+    match first_error {
+        Some(_) if tried > 1 => {
+            PostProcessOutcome::FailedWith(format!("@cloud.allModelsFailed|{tried}"))
+        }
+        Some(reason) => PostProcessOutcome::FailedWith(reason),
+        None => PostProcessOutcome::Failed,
+    }
+}
+
+/// One attempt of the cleanup with one specific model.
+async fn post_process_attempt(
+    settings: &AppSettings,
+    provider: &crate::settings::PostProcessProvider,
+    model: &str,
+    transcription: &str,
+) -> PostProcessOutcome {
+    let model = model.to_string();
+    let provider = provider.clone();
 
     let selected_prompt_id = match &settings.post_process_selected_prompt_id {
         Some(id) => id.clone(),
@@ -505,6 +573,10 @@ async fn post_process_transcription(
                     "Structured output failed for provider '{}': {}. Falling back to legacy mode.",
                     provider.id, e
                 );
+                // A limit or an outage would hit the legacy request too.
+                if crate::post_process_fallback::should_try_next(&e) {
+                    return PostProcessOutcome::Retry(e);
+                }
                 // Fall through to legacy mode below
             }
         }
@@ -552,7 +624,7 @@ async fn post_process_transcription(
                     "LLM post-processing failed for provider '{}': {}. Falling back to original transcription.",
                     provider.id, e
                 );
-                PostProcessOutcome::Failed
+                attempt_failure(e, &model)
             }
         };
     }
@@ -589,7 +661,7 @@ async fn post_process_transcription(
                 provider.id,
                 e
             );
-            PostProcessOutcome::Failed
+            attempt_failure(e, &model)
         }
     }
 }
@@ -619,6 +691,8 @@ pub(crate) struct ProcessedTranscription {
     pub post_process_prompt: Option<String>,
     /// `final_text` is the bare transcript because post-processing failed.
     pub post_process_failed: bool,
+    /// Why it failed, as a code the screen translates (when known).
+    pub post_process_error: Option<String>,
     /// A IA viu o texto ao redor do cursor: a primeira letra é decisão dela.
     pub ai_used_context: bool,
 }
@@ -652,6 +726,7 @@ pub(crate) async fn process_transcription_output(
     let mut post_processed_text: Option<String> = None;
     let mut post_process_prompt: Option<String> = None;
     let mut post_process_failed = false;
+    let mut post_process_error: Option<String> = None;
     let mut ai_used_context = false;
 
     if post_process {
@@ -689,7 +764,11 @@ pub(crate) async fn process_transcription_output(
         crate::skip::end_polishing();
         match outcome {
             PostProcessOutcome::Skipped => {}
-            PostProcessOutcome::Failed => post_process_failed = true,
+            PostProcessOutcome::Failed | PostProcessOutcome::Retry(_) => post_process_failed = true,
+            PostProcessOutcome::FailedWith(reason) => {
+                post_process_failed = true;
+                post_process_error = Some(reason);
+            }
             PostProcessOutcome::Done(processed_text) => {
                 post_processed_text = Some(processed_text.clone());
                 final_text = processed_text;
@@ -714,6 +793,7 @@ pub(crate) async fn process_transcription_output(
         post_processed_text,
         post_process_prompt,
         post_process_failed,
+        post_process_error,
         ai_used_context,
     }
 }
@@ -1117,6 +1197,7 @@ impl ShortcutAction for TranscribeAction {
                                 let ah_clone = ah.clone();
                                 let paste_time = Instant::now();
                                 let post_process_failed = processed.post_process_failed;
+                                let post_process_error = processed.post_process_error.clone();
                                 let rm_for_paste = Arc::clone(&rm);
                                 // Taken before the paste thread exists, and so
                                 // before the next session can start.
@@ -1160,6 +1241,7 @@ impl ShortcutAction for TranscribeAction {
                                                             NoticeCode::PostProcessFailed,
                                                             NoticeSource::Dictation,
                                                         )
+                                                        .with_detail(post_process_error.clone())
                                                     });
                                                     (TranscriptionOutcome::Typed, notice)
                                                 }

@@ -680,8 +680,8 @@
         },
         "model": {
           "title": "Model",
-          "descriptionCustom": "Provide the model identifier expected by your custom endpoint.",
-          "descriptionDefault": "Choose a model exposed by the selected provider.",
+          "descriptionCustom": "Provide the model identifier expected by your custom endpoint. If \"Try other models when the limit is reached\" is on and the model hits its limit, GodSpeak tries the next ones automatically.",
+          "descriptionDefault": "Choose a model exposed by the selected provider. If \"Try other models when the limit is reached\" is on and the model hits its limit, GodSpeak tries the next ones automatically.",
           "placeholderWithOptions": "Search or select a model",
           "placeholderNoOptions": "Type a model name",
           "refreshModels": "Refresh models"
@@ -710,6 +710,10 @@
         "createFirst": "Click 'Create New Prompt' above to create your first post-processing prompt."
       },
       "test": "Test cleanup",
+      "fallback": {
+        "title": "Try other models when the limit is reached",
+        "description": "If the chosen model hits the provider's limit (or is down), GodSpeak automatically tries the next models on the list, in order, before giving up. Only after trying them all does it paste the text uncleaned and tell you why.\n\nFor now the list applies to Groq, where every model has its own daily quota. Turn this off if you would rather it try nothing else once the limit is hit."
+      },
       "apps": {
         "title": "Which apps to clean in",
         "description": "Choose in which programs AI cleanup runs. The program is the one in the foreground when you start dictating.\n\nAll programs: cleanup applies everywhere.\n\nOnly the listed ones: cleanup runs only when the text goes into a listed program.\n\nAll except the listed ones: cleanup runs everywhere but in the listed programs.\n\nWhile the AI is working, press the dictation shortcut again to skip the cleanup and get the plain transcript right away.",
@@ -1119,7 +1123,18 @@
       "noProvider": "No provider selected.",
       "testOk": "{{arg0}} responded (model {{arg1}}).",
       "testReply": "{{arg0}} responded: {{arg1}}",
-      "noText": "{{arg0}} returned no text."
+      "noText": "{{arg0}} returned no text.",
+      "rateLimitDay": "The daily limit for model {{arg0}} has been reached. It frees up again in about {{arg1}}.",
+      "rateLimitDayNoWait": "The daily limit for model {{arg0}} has been reached. Try again later.",
+      "rateLimitMinute": "Model {{arg0}} got too many requests in a short time. Try again in {{arg1}}.",
+      "rateLimitMinuteNoWait": "Model {{arg0}} got too many requests in a short time. Try again shortly.",
+      "rateLimit": "The usage limit for model {{arg0}} has been reached. Try again in {{arg1}}.",
+      "rateLimitNoWait": "The usage limit for model {{arg0}} has been reached. Try again later.",
+      "invalidKey": "The API key was rejected. Check that it is correct.",
+      "modelNotFound": "Model {{arg0}} does not exist or your account has no access to it.",
+      "serverBusy": "The provider is overloaded or down for model {{arg0}}. Try again shortly.",
+      "allModelsFailed": "All {{arg0}} models tried hit their limit or are unavailable. Try again in a few minutes.",
+      "testFallback": "Model {{arg0}} is at its limit, but cleanup worked with {{arg1}} (automatic reserve model)."
     },
     "copiedNoFieldTitle": "Copied (No Text Field)",
     "copiedNoField": "No text field was in focus, so the text was copied. Just paste it (Ctrl+V) wherever you like."
